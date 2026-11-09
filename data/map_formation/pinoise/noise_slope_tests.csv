@@ -1,0 +1,3 @@
+﻿eta_scale,noise_type,slope_desc,n,mean,n_neg,n_pos,ci_low,ci_high,dz,p_wilcoxon,p_t,p_perm,direction,all_levels_present,family_complete,holm_p_t,meets_decision_rule
+0.03704,add,Δ(DA_k10−fixed) 每个预设最大噪声强度的变化,8,-3.373958855586907,7,1,-5.272672641809713,-1.196126027053187,-1.048360712675347,0.0390625,0.020949545379608647,0.03125,negative,True,True,0.04189909075921729,True
+0.03704,mul,Δ(DA_k10−fixed) 每个预设最大噪声强度的变化,8,-0.8401025215119073,5,3,-4.540311091776956,2.949848853030806,-0.14350506169546295,0.84375,0.6969414039663235,0.7578125,positive,True,True,0.6969414039663235,False

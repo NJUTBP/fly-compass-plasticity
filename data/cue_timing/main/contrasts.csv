@@ -1,0 +1,27 @@
+﻿regime,contrast,metric,n,mean,n_neg,n_pos,ci_low,ci_high,p_wilcoxon,p_holm
+all_valid,DA − fixed,rmse_target,8,-0.1151,6,2,-0.1869,-0.0407,0.0547,0.0547
+all_valid,DA_k10 − fixed,rmse_target,8,-0.2643,8,0,-0.3787,-0.1599,0.0078,
+all_valid,speed − fixed,rmse_target,8,-0.1929,7,1,-0.3222,-0.078,0.0156,
+all_valid,DA_shift_mean − fixed,rmse_target,8,0.1511,0,8,0.0891,0.2163,0.0078,
+all_valid,none − fixed,rmse_target,8,8.8947,0,8,6.9548,10.9735,0.0078,
+blur,DA − fixed,rmse_target,8,-0.1041,7,1,-0.156,-0.0522,0.0156,0.0547
+blur,DA_k10 − fixed,rmse_target,8,-0.0842,4,4,-0.232,0.0487,0.5469,
+blur,speed − fixed,rmse_target,8,-0.0558,4,4,-0.1846,0.0525,0.8438,
+blur,DA_shift_mean − fixed,rmse_target,8,0.0885,1,7,0.0302,0.1543,0.0156,
+blur,oracle − fixed,rmse_target,8,0.0011,5,3,-0.0845,0.0859,0.8438,
+blur,none − fixed,rmse_target,8,8.6164,0,8,6.7813,10.5957,0.0078,
+high_valid,DA − fixed,rmse_target,8,-1.7424,8,0,-2.124,-1.3763,0.0078,0.0547
+high_valid,DA_k10 − fixed,rmse_target,8,-4.3029,8,0,-4.9747,-3.6192,0.0078,
+high_valid,speed − fixed,rmse_target,8,-3.0797,8,0,-3.8169,-2.396,0.0078,
+high_valid,DA_shift_mean − fixed,rmse_target,8,0.4155,0,8,0.2494,0.593,0.0078,
+high_valid,oracle − fixed,rmse_target,8,-9.1842,8,0,-11.2936,-7.2423,0.0078,
+high_valid,none − fixed,rmse_target,8,-0.3357,7,1,-0.4886,-0.1748,0.0156,
+low_valid,DA − fixed,rmse_target,8,1.6539,0,8,1.2698,2.0619,0.0078,0.0547
+low_valid,DA_k10 − fixed,rmse_target,8,4.1737,0,8,3.5027,4.8095,0.0078,
+low_valid,speed − fixed,rmse_target,8,3.0178,0,8,2.3412,3.7284,0.0078,
+low_valid,DA_shift_mean − fixed,rmse_target,8,-0.2599,7,1,-0.4049,-0.1331,0.0156,
+low_valid,oracle − fixed,rmse_target,8,-8.2854,8,0,-10.3413,-6.3745,0.0078,
+low_valid,none − fixed,rmse_target,8,-0.2159,7,1,-0.3531,-0.0897,0.0234,
+interaction,交互：(DA−fixed)_high − (DA−fixed)_low,v,8,-3.3963,8,0,-4.1871,-2.6527,0.0078,0.0547
+interaction,交互：(DA_k10−fixed)_high − (DA_k10−fixed)_low,v,8,-8.4766,8,0,-9.7785,-7.1162,0.0078,0.0547
+interaction,交互：(speed−fixed)_high − (speed−fixed)_low,v,8,-6.0975,8,0,-7.5371,-4.7432,0.0078,0.0547

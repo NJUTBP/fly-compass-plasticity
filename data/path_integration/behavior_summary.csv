@@ -1,0 +1,10 @@
+﻿variant,cal,local_gain,rmse,err20,n,pass_gain,pass_err20
+bump_matavg,raw,0.684,36.027,50.624,32,False,False
+lin_analytic_x3,raw,2.17,87.695,93.204,32,False,False
+lin_matavg,raw,0.711,41.517,52.384,32,False,False
+lin_matavg_fast,raw,1.234,48.472,79.447,32,False,False
+lin_x2_fast,raw,1.917,84.388,80.966,32,False,False
+lin_x3_fast,cal,1.044,8.997,14.396,32,True,True
+lin_x3_fast,raw,2.357,88.047,104.648,32,False,False
+orig_mat,raw,0.116,64.561,74.254,32,False,False
+orig_npy,raw,0.113,91.559,80.292,32,False,False

@@ -1,0 +1,25 @@
+﻿eta_scale,noise,contrast,metric,n,mean,n_neg,n_pos,ci_low,ci_high,dz,p_wilcoxon,p_t,p_perm,family,family_complete,holm_p_t,holm_p_wilcoxon,meets_decision_rule
+0.03704,clean,DA_k10 − fixed,probe_rmse_late,8,-2.18833,8,0,-3.02696,-1.4227,-1.78517,0.00781,0.00148,0.00781,False,False,,,False
+0.03704,clean,alloc_DA_k10 − fixed,probe_rmse_late,8,-0.79775,7,1,-1.3049,-0.33854,-1.06637,0.01562,0.01949,0.01562,True,True,0.01949,0.01562,True
+0.03704,clean,alloc_eq − fixed,probe_rmse_late,8,-1.36604,8,0,-1.93476,-0.83714,-1.6207,0.00781,0.00253,0.00781,False,False,,,False
+0.03704,clean,alloc_vabs − fixed,probe_rmse_late,8,-0.88651,8,0,-1.46944,-0.36155,-1.03235,0.00781,0.02234,0.00781,False,False,,,False
+0.03704,clean,move10 − fixed,probe_rmse_late,8,-1.74306,8,0,-2.58689,-0.97555,-1.38968,0.00781,0.00567,0.00781,False,False,,,False
+0.03704,clean,vabs − fixed,probe_rmse_late,8,-2.25446,8,0,-3.17537,-1.39941,-1.64829,0.00781,0.00231,0.00781,False,False,,,False
+0.03704,clean,DA_k10 − alloc_DA_k10,probe_rmse_late,8,-1.39058,8,0,-1.79791,-1.02577,-2.34134,0.00781,0.0003,0.00781,True,True,0.0006,0.01562,True
+0.03704,clean,vabs − alloc_vabs,probe_rmse_late,8,-1.36795,8,0,-1.83979,-0.93228,-1.98149,0.00781,0.00081,0.00781,False,False,,,False
+0.03704,clean,DA_k10 − fixed,probe_rmse_early,8,-1.96927,7,1,-3.56861,-0.67739,-0.88096,0.01562,0.04149,0.01562,False,False,,,False
+0.03704,clean,alloc_DA_k10 − fixed,probe_rmse_early,8,-0.46085,6,2,-0.95646,-0.03764,-0.64323,0.10938,0.11168,0.08594,False,False,,,False
+0.03704,clean,alloc_eq − fixed,probe_rmse_early,8,-0.31742,5,3,-1.07557,0.33171,-0.29009,0.46094,0.43898,0.5,False,False,,,False
+0.03704,clean,alloc_vabs − fixed,probe_rmse_early,8,-0.34812,5,3,-0.77509,0.04998,-0.5439,0.25,0.16785,0.19531,False,False,,,False
+0.03704,clean,move10 − fixed,probe_rmse_early,8,-1.026,6,2,-1.87847,-0.20825,-0.79433,0.07812,0.05949,0.0625,False,False,,,False
+0.03704,clean,vabs − fixed,probe_rmse_early,8,-1.37907,6,2,-2.95321,-0.03603,-0.61431,0.14844,0.12586,0.10938,False,False,,,False
+0.03704,clean,DA_k10 − alloc_DA_k10,probe_rmse_early,8,-1.50842,7,1,-2.62693,-0.60548,-0.96412,0.01562,0.02947,0.01562,False,False,,,False
+0.03704,clean,vabs − alloc_vabs,probe_rmse_early,8,-1.03095,5,3,-2.2876,0.03369,-0.57778,0.19531,0.14623,0.14844,False,False,,,False
+0.03704,clean,DA_k10 − fixed,rmse_free_final,8,-1.9688,8,0,-2.94112,-1.13372,-1.40807,0.00781,0.00531,0.00781,False,False,,,False
+0.03704,clean,alloc_DA_k10 − fixed,rmse_free_final,8,-1.16182,7,1,-1.98437,-0.43558,-0.96947,0.01562,0.02883,0.01562,False,False,,,False
+0.03704,clean,alloc_eq − fixed,rmse_free_final,8,-2.15816,8,0,-3.07459,-1.2837,-1.57709,0.00781,0.00293,0.00781,False,False,,,False
+0.03704,clean,alloc_vabs − fixed,rmse_free_final,8,-1.30848,7,1,-2.21165,-0.5013,-0.9848,0.01562,0.02709,0.01562,False,False,,,False
+0.03704,clean,move10 − fixed,rmse_free_final,8,-1.54389,7,1,-2.56017,-0.63092,-1.03319,0.02344,0.02227,0.02344,False,False,,,False
+0.03704,clean,vabs − fixed,rmse_free_final,8,-2.07163,8,0,-3.2642,-1.06341,-1.21953,0.00781,0.0107,0.00781,False,False,,,False
+0.03704,clean,DA_k10 − alloc_DA_k10,rmse_free_final,8,-0.80697,8,0,-1.20895,-0.46287,-1.41713,0.00781,0.00514,0.00781,False,False,,,False
+0.03704,clean,vabs − alloc_vabs,rmse_free_final,8,-0.76315,8,0,-1.30937,-0.34094,-1.02657,0.00781,0.02287,0.00781,False,False,,,False

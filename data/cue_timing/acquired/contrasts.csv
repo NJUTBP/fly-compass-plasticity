@@ -1,0 +1,22 @@
+﻿regime,contrast,metric,n,mean,n_neg,n_pos,ci_low,ci_high,p_wilcoxon,p_holm
+high_valid,DA − fixed,rmse_target,8,-2.1583,8,0,-3.1119,-1.3071,0.0078,0.0391
+high_valid,DA_k10 − fixed,rmse_target,8,-3.9189,8,0,-4.951,-2.9903,0.0078,
+high_valid,speed − fixed,rmse_target,8,-3.1802,8,0,-4.299,-2.1826,0.0078,
+high_valid,DA_shift_mean − fixed,rmse_target,8,0.4948,1,7,0.0373,0.9137,0.0781,
+high_valid,oracle − fixed,rmse_target,8,-6.6171,8,0,-7.4816,-5.8109,0.0078,
+high_valid,none − fixed,rmse_target,8,0.2084,2,6,-1.0925,1.2617,0.4609,
+high_valid,fixed_map − fixed,rmse_target,8,-4.2854,8,0,-5.4025,-3.3091,0.0078,
+high_valid,DA_map − fixed,rmse_target,8,-4.8683,8,0,-5.9567,-3.9039,0.0078,
+high_valid,fixed_map_s15 − fixed,rmse_target,8,0.6036,4,4,-0.2048,1.5002,0.6406,
+low_valid,DA − fixed,rmse_target,8,1.4117,0,8,0.9219,1.8995,0.0078,0.0391
+low_valid,DA_k10 − fixed,rmse_target,8,4.4073,0,8,3.4268,5.2781,0.0078,
+low_valid,speed − fixed,rmse_target,8,3.0441,0,8,2.2028,3.8462,0.0078,
+low_valid,DA_shift_mean − fixed,rmse_target,8,-0.1863,7,1,-0.2567,-0.1065,0.0156,
+low_valid,oracle − fixed,rmse_target,8,-5.2056,8,0,-5.4309,-4.9886,0.0078,
+low_valid,none − fixed,rmse_target,8,0.5298,3,5,-0.0322,1.1334,0.1953,
+low_valid,fixed_map − fixed,rmse_target,8,-3.2037,8,0,-3.698,-2.708,0.0078,
+low_valid,DA_map − fixed,rmse_target,8,-2.4185,8,0,-3.1943,-1.6785,0.0078,
+low_valid,fixed_map_s15 − fixed,rmse_target,8,0.2429,2,6,0.0475,0.448,0.0781,
+interaction,交互：(DA−fixed)_high − (DA−fixed)_low,v,8,-3.57,8,0,-4.672,-2.5893,0.0078,0.0391
+interaction,交互：(DA_k10−fixed)_high − (DA_k10−fixed)_low,v,8,-8.3262,8,0,-9.7975,-7.0796,0.0078,0.0391
+interaction,交互：(speed−fixed)_high − (speed−fixed)_low,v,8,-6.2243,8,0,-7.8119,-4.8836,0.0078,0.0391

@@ -1,0 +1,3 @@
+﻿contrast,metric,n,mean,n_neg,n_pos,ci_low,ci_high,dz,p_wilcoxon,p_t,p_perm,family,family_complete,holm_p_t,holm_p_wilcoxon,meets_decision_rule
+tf: DA_k10 − fixed,probe_rmse_late,8,-1.240980531912627,8,0,-1.8880554272409806,-0.6799255483068101,-1.3213179992342707,0.0078125,0.007289002196142688,0.0078125,True,True,0.007289002196142688,0.015625,True
+interaction (DA_k10 − fixed)_regular − (DA_k10 − fixed)_TF,probe_rmse_late,8,-0.9473479009837943,8,0,-1.2587271929330817,-0.6217308011517515,-1.9411944671253274,0.0078125,0.0009156847134483062,0.0078125,True,True,0.0018313694268966125,0.015625,True

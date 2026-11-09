@@ -1,0 +1,6 @@
+﻿,alloc_l1_relative_error,alloc_l1_relative_error,alloc_capped_frac,alloc_capped_frac
+,mean,max,mean,max
+rule,,,,
+alloc_DA_k10,0.0,0.0,0.0,0.0
+alloc_eq,,,0.0,0.0
+alloc_vabs,0.0,0.0,0.0,0.0
