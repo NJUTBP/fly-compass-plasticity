@@ -49,3 +49,7 @@ With the trajectory files in place:
 ```bash
 python tests/run_all.py
 ```
+
+## License
+
+The code is released under the [MIT License](LICENSE).
