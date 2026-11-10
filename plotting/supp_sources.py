@@ -27,7 +27,7 @@ FILES = {
     'a6': 'da_sensitivity/sensitivity.csv', 'a7': 'virtual_interventions/contrasts.csv',
     'a7_power': 'virtual_interventions/detectability.csv',
 }
-NEEDS = {'4': ['a1'], '5': ['a1', 'a2'], 'S6': ['a3_curves', 'a3', 'a6'], 'S5': ['a1', 'a2'],
+NEEDS = {'4': ['a1'], '5': ['a1', 'a2'], 'S7': ['a3_curves', 'a3', 'a6'], 'S5': ['a1', 'a2'],
          'S4': ['a4_table', 'a4_tests', 'a5_despiked', 'a5_clip', 'a7', 'a7_power']}
 
 

@@ -27,6 +27,8 @@ python plotting/run_all_figures.py --formats pdf png
 
 This generates Figures 1–6 in `figures/`, Supplementary Figures 1–10 in `figures/si/`, and the underlying figure tables in `figures/source_data/`. This step uses the precomputed results in `data/` and requires no raw trajectory download.
 
+Supplementary Figure 6 covers heading-reference perturbations; Supplementary Figure 7 compares movement-linked learning gates.
+
 ## Rerun simulations
 
 To rerun simulations, obtain the walking recordings from [Haberkern et al. (2019)](https://github.com/jayaraman-lab/HaberkernEtAl2019-2D-VR-for-flies), under `Data/1Dvs2Dcomparison_4conditions/WTB/female/rawData/`.
