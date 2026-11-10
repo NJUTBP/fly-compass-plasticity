@@ -4,15 +4,15 @@
 
   A  hand-drawn model schematic from assets/Fig1A.pdf (kept as vector artwork)
   B  path integration in darkness: one recorded 20-s window replayed through the baseline and the
-     calibrated PEN pathway (window with the median calibrated RMSE of the 32 windows)
+     calibrated P-EN pathway (window with the median calibrated RMSE of the 32 windows)
   C  protocol of the 600-s learning run (frozen-weight probe times) and its first 30 s: angular velocity,
-     learning-rate signal, EPG population activity with the landmark position
+     learning-rate signal, E-PG population activity with the landmark position
   D  visual weights W_ij after 10, 60 and 600 s (one shared colour scale)
   E  frozen-probe readout of the same run: probe errors after removal of the global offset
 
 Data: data/examples/pi_replay_example.npz (B), data/examples/fig1_example_run.npz (C-E),
       data/examples/example_signals.npz (Constant rate in C).  Produced by experiments/fig_examples.py
-      (fly f06, start 0 s, DA_k10, s = 0.037, 600 s, calibrated PEN pathway).
+      (fly f06, start 0 s, DA_k10, s = 0.037, 600 s, calibrated P-EN pathway).
 """
 import sys
 from pathlib import Path
@@ -146,7 +146,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     yt = [0, 90, 180, 270]
     ylab = ['0', '90', '180', '270']
     ax.set(xlim=WIN_C, ylim=yl, yticks=yt, xticks=np.arange(0, 31, 5), xlabel='Learning time (s)',
-           ylabel=r'EPG unit $\theta_i$ (' + fs.DEG + ')')
+           ylabel=r'E-PG unit $\theta_i$ (' + fs.DEG + ')')
     ax.set_yticklabels(ylab)
     axr = ax.twinx()
     axr.set(ylim=yl, yticks=yt)
@@ -157,7 +157,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     axr.set_ylabel(r'$\mu$ (' + fs.DEG + ')', color=C['landmark'], labelpad=2)
     fs.colorbar_top(fig, im, X0 + XW + 1.25, yh + 0.45, 0.18, hh - 0.45, r'$E_i$', ticks=[0, 0.5, 1],
                     ticklabels=['0', '0.5', '1'])
-    sd.add('C', 'EPG activity E_i (dimensionless), 10-ms samples, 0-30 s', 'see file',
+    sd.add('C', 'E-PG activity E_i (dimensionless), 10-ms samples, 0-30 s', 'see file',
            'examples/fig1_example_run.npz: E_win0 rows with t_win0 in (0, 30] s; columns rolled by +1 (0 deg first)',
            min=float(E.min()), max=float(E.max()), source='examples/fig1_example_run.npz')
     sd.add_many('C', 'landmark position mu(t) wrapped to [0, 360) (deg)', tt, hh_, source='examples/fig1_example_run.npz')
@@ -180,7 +180,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
         a.set(xticks=[0, 180], yticks=[0, 180], xlim=(-dth / 2, 360 - dth / 2), ylim=(-dth / 2, 360 - dth / 2))
         a.set_title(f'{t_} s', pad=3)
         if k == 0:
-            a.set_ylabel(r'EPG unit $\theta_i$ (' + fs.DEG + ')')
+            a.set_ylabel(r'E-PG unit $\theta_i$ (' + fs.DEG + ')')
         else:
             a.tick_params(labelleft=False)
         if k == 1:

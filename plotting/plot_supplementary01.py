@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Supplementary Figure 1. Calibration and validation of the PEN path-integration pathway.
+"""Supplementary Figure 1. Calibration and validation of the P-EN path-integration pathway.
 (Numbering and labels revised 2026-10-29 to match the manuscript).
 
 Data: data/path_integration.
@@ -48,7 +48,7 @@ def make(outdir=fs.FIG_DIR / 'si', formats=fs.FORMATS):
            xlabel=r'Velocity command $v_\mathrm{c}$ (' + fs.DEG_S + ')', ylabel='Bump speed (' + fs.DEG_S + ')')
     ax.legend(loc='lower left', bbox_to_anchor=(0, 1.04), ncol=2, handlelength=1.8,
               columnspacing=0.8, borderaxespad=0.0)
-    # B: uncalibrated gain of the screened PEN-pathway variants
+    # B: uncalibrated gain of the screened P-EN pathway variants
     fs.letter(fig, 7.6, 0.0, 'B')
     ax = fs.axes(fig, 8.75, 1.1, 5.95, 3.6)
     g = p1['gain'].set_index('variant')
