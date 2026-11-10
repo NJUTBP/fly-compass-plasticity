@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Figure 2. Movement-gated plasticity improves map accuracy across learning rates.
+"""Figure 2. Movement-gated plasticity reduces map distortion across learning rates.
 (Numbering and labels revised 2026-10-29 to match the manuscript).
 
-Data: data/map_formation/frontier_lowrate and data/map_formation/confirm (rule_means.csv, contrasts.csv);
+Data: data/p0_4/frontier_lowrate.zip and data/p0_4/confirm.zip (rule_means.csv, contrasts.csv);
       data/examples/example_signals.npz (panel A: learning-rate signals, fly f06, start 0 s, s = 0.037).
 Layout: row 1 = A (signals) | B (learning-rate scan, main panel); row 2 = C | D | E.
 """
@@ -23,7 +23,7 @@ WIN = (20.0, 32.0)                         # 12-s segment of the example traject
 ROW2_Y, ROW2_H = 5.4, 3.0
 
 
-def panel_a(fig, sd, x0=1.15, w=6.45, y0=0.45):
+def panel_a(fig, sd, x0=1.35, w=6.25, y0=0.45):
     ex = src.examples('signals')
     v = ex['v10ms_600s'].astype(float)
     t = (np.arange(len(v)) + 1) * 0.01                    # end of each 10-ms bin
@@ -61,7 +61,7 @@ def panel_a(fig, sd, x0=1.15, w=6.45, y0=0.45):
     axes[-1].set_xlabel('Time (s)')
     axes[1].set_ylabel(r'$\eta$ (s$^{-1}$)')                    # one label centred on the three rows
     for a in (ax, axes[1]):
-        a.yaxis.set_label_coords(-0.105, 0.5)
+        a.yaxis.set_label_coords(-0.13, 0.5)
 
 
 def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
@@ -87,7 +87,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
         s = lo[lo.rule == r].sort_values('eta_scale')
         fs.rule_plot(ax, s.eta_scale, s.probe_rmse_late, r)
         sd.add_many('B', r, s.eta_scale, s.probe_rmse_late, quantity='late RMSE, mean of 120/300/600-s probes',
-                    source='data/map_formation/frontier_lowrate/rule_means.csv')
+                    source='frontier_lowrate.zip/rule_means.csv')
     fs.log_ticks(ax, 'x', [0.005, 0.01, 0.02, 0.05], lim=(0.0036, 0.065))
     ax.set(ylim=ylate, yticks=yt_late, xlabel=r'Learning-rate scale $s$', ylabel='Late RMSE (\u00b0)')
     fs.legend_row(ax, [fs.rule_handle(r) for r in RULES], handlelength=2.0)
@@ -100,7 +100,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
         fs.rule_plot(ax, s.probe_rmse_early, s.probe_rmse_late, r)
         for e, xv, yv in zip(s.eta_scale, s.probe_rmse_early, s.probe_rmse_late):
             sd.add('C', r, xv, yv, eta_scale=e, x_quantity='early RMSE (10/30 s)', y_quantity='late RMSE',
-                   source='data/map_formation/frontier_lowrate/rule_means.csv')
+                   source='frontier_lowrate.zip/rule_means.csv')
     early_all = lo[lo.rule.isin(RULES)].probe_rmse_early
     xl = (float(early_all.min()) - 0.6, float(early_all.max()) + 0.6)
     step = 1 if xl[1] - xl[0] <= 5 else 2
@@ -115,7 +115,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
         row = src.one(cf, rule=r)
         y = [float(row[f'probe_rmse_t{t}']) for t in TIMES]
         fs.rule_plot(ax, TIMES, y, r)
-        sd.add_many('D', r, TIMES, y, quantity='frozen-probe RMSE', source='data/map_formation/confirm/rule_means.csv')
+        sd.add_many('D', r, TIMES, y, quantity='frozen-probe RMSE', source='confirm.zip/rule_means.csv')
     fs.log_ticks(ax, 'x', TIMES, lim=(8.5, 690))
     fs.log_ticks(ax, 'y', [3, 5, 10, 20, 50], lim=(2.9, 62))
     fs.window_bar(ax, 120, 600)

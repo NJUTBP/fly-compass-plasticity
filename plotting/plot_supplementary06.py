@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Supplementary Figure 6. Map accuracy across movement-linked learning gates.
+"""Supplementary Figure 7 in BPR manuscript (script ID S6_Fig). Late probe error across movement-linked learning gates.
 (Numbering and labels revised 2026-10-29 to match the manuscript; formerly Supplementary Figure 4).
 
-  A, B  all gates of the kinetics experiment (data/map_formation/kinetics); unchanged
+  A, B  all gates of the kinetics experiment (data/p0_4/kinetics.zip); unchanged
   C     power-law speed gates |v|^alpha: late RMSE and median effective number of samples per channel
   D     bounded speed gates min(|v|/v_s, 1) against the saturation speed v_s
   E     variants of the dopamine-like gate against their low-concentration time constant tau_D
         Data for C-E: <supp-root>/analysis/a3/a3_curves.csv, a3_fly_level.csv and analysis/a6/a6_sensitivity.csv
-        (300-s runs at s = 0.037; <supp-root> = data/mechanistic_controls unless --supp-root or HD_SUPP_ROOT is given)
+        (300-s runs at s = 0.037; <supp-root> = results/supp unless --supp-root or HD_SUPP_ROOT is given)
 Run: python plotting/plot_supplementary06.py [--supp-root PATH]
 """
 import argparse
@@ -69,7 +69,7 @@ def _panels_ab(fig, sd):
         v = float(rm.loc[r, 'probe_rmse_late'])
         ax.plot([v], [y], marker=mk, ls='none', ms=5.2, color=col, mfc='white' if r == 'fixed' else col, mec=col,
                 mew=1.0, clip_on=False)
-        sd.add('A', r, 'late RMSE (120/300 s)', v, family=fam, source='data/map_formation/kinetics/rule_means.csv')
+        sd.add('A', r, 'late RMSE (120/300 s)', v, family=fam, source='kinetics.zip/rule_means.csv')
     ax.set_yticks(ys)
     ax.set_yticklabels([gate_name(r) for r in order])
     ax.tick_params(axis='y', length=0)
@@ -85,7 +85,7 @@ def _panels_ab(fig, sd):
         face = 'white' if r == 'fixed' else col if primary else fs.blend(col, 0.48)
         ax.plot([x], [y], marker=mk, ls='none', ms=6.2 if primary else 5.0, color=col, mfc=face,
                 mec=col, mew=1.0 if primary else 0.6, clip_on=False, zorder=5 if primary else 3)
-        sd.add('B', r, x, y, x_quantity='correlation of gate with |v|', family=fam, source='data/map_formation/kinetics/rule_means.csv')
+        sd.add('B', r, x, y, x_quantity='correlation of gate with |v|', family=fam, source='kinetics.zip/rule_means.csv')
     ax.set(xlim=(-0.03, 1.03), ylim=(4.6, 9.0), xticks=[0, 0.25, 0.5, 0.75, 1], yticks=[5, 6, 7, 8, 9],
            xlabel=r'Correlation of gate with $|v|$', ylabel='Late RMSE (\u00b0)')
     for rule, lab, offset in [('fixed', 'Constant', (8, 6)), ('DA_k10', fs.DA_K10, (8, 8))]:
@@ -155,7 +155,7 @@ def _panels_cde(fig, sd):
     fs.ref_h(ax, da300, color=C['DA_k10'], ls=ls_da, lw=0.9)
     _ci_points(ax, vs['x'], vs['late_rmse'], vs['ci_low'], vs['ci_high'], C['vabs'], '^', filled=False)
     fs.log_ticks(ax, 'x', [5, 10, 20, 40, 80, 160], lim=(4, 200))
-    ax.set(ylim=ylim, xlabel=r'Saturation speed $v_s$ (' + fs.DEG_S + ')', ylabel='Late RMSE (\u00b0)')
+    ax.set(ylim=ylim, xlabel=r'Saturation speed $v_{\mathrm{s}}$ (' + fs.DEG_S + ')', ylabel='Late RMSE (\u00b0)')
     for _, r in vs.iterrows():
         sd.add('D', 'bounded speed gate min(|v|/v_s, 1)', float(r['x']), float(r['late_rmse']),
                ci_low=float(r['ci_low']), ci_high=float(r['ci_high']), source='a3_curves.csv')
@@ -184,10 +184,10 @@ def _panels_cde(fig, sd):
                provenance=str(r['provenance']), source='a6_sensitivity.csv')
     fs.log_ticks(ax, 'x', [0.3, 1, 3, 10], lim=(0.18, 25))
     ax.set(ylim=(4.6, 7.6), yticks=[5, 6, 7], xlabel=r'$\tau_{\mathrm{D}}$ (s)', ylabel='Late RMSE (\u00b0)')
-    fs.legend_row(ax, [Line2D([], [], ls='none', marker='o', ms=5.2, color=C['DA'], label='k = 1'),
-                       Line2D([], [], ls='none', marker='s', ms=5.2, color=C['DA_k10'], label='k = 10'),
+    fs.legend_row(ax, [Line2D([], [], ls='none', marker='o', ms=5.2, color=C['DA'], label=r'$k = 1$'),
+                       Line2D([], [], ls='none', marker='s', ms=5.2, color=C['DA_k10'], label=r'$k = 10$'),
                        Line2D([], [], ls='none', marker='o', ms=4.8, color=C['muted'], mfc='white',
-                              label=r'$K_m$, $V_{\max}$'),
+                              label=r'$K_{\mathrm{m}}$, $V_{\max}$'),
                        Line2D([], [], ls='none', marker='+', ms=5.5, mew=1.0, color=C['muted'],
                               label=r'$\lambda_{\max}$, $\beta$, $z_0$')],
                   y=1.04, ncol=2, handlelength=1.0, columnspacing=0.5)
@@ -206,7 +206,7 @@ def make(outdir=fs.FIG_DIR / 'si', formats=fs.FORMATS):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--supp-root', default=None, help='supplementary results root (default data/mechanistic_controls)')
+    ap.add_argument('--supp-root', default=None, help='supplementary results root (default results/supp)')
     a = ap.parse_args()
     ss.set_root(a.supp_root)
     make()
