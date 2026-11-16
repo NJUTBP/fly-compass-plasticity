@@ -29,7 +29,12 @@ def traj_path(fly):
 
 
 def fly_velocity(fly, dt=DT):
-    """单只果蝇的角速度 (deg/s)：rad/s → deg/s，0.05 s 线性插值到 dt，保留两位小数，截断到 ±600。"""
+    """单只果蝇的角速度 (deg/s)：rad/s → deg/s，0.05 s 线性插值到 dt，保留两位小数，截断到 ±600。
+
+    符号约定（保留原始记录的符号）：v > 0 为从上方看果蝇顺时针（向右）转动。P-EN 从 1 开始编号，v > 0
+    驱动偶数编号的 P-EN_R（右侧 bridge），并使路标位置 mu = 积分 v 与 E-PG 鼓包同向移向更大的 theta（图 1A 中为逆时针）。
+    v < 0 驱动奇数编号的 P-EN_L（左侧 bridge）。
+    """
     key = (fly, dt)
     if key not in _CACHE:
         data = np.load(traj_path(fly)) * 180 / np.pi

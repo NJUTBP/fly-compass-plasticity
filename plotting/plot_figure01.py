@@ -5,7 +5,8 @@
   A  hand-drawn model schematic from assets/Fig1A.pdf (kept as vector artwork)
   B  path integration in darkness: one recorded 20-s window replayed through the baseline and the
      calibrated P-EN pathway (window with the median calibrated RMSE of the 32 windows)
-  C  protocol of the 600-s learning run (frozen-weight probe times) and its first 30 s: angular velocity,
+  C  protocol of the 600-s learning run (frozen-weight probe times) and its first 30 s: angular velocity
+     (v > 0 = clockwise turn viewed from above, labelled CW/CCW at the right edge),
      learning-rate signal, E-PG population activity with the landmark position
   D  visual weights W_ij after 10, 60 and 600 s (one shared colour scale)
   E  frozen-probe readout of the same run: probe errors after removal of the global offset
@@ -32,6 +33,11 @@ WIN_C = (0.0, 30.0)
 SNAP_T = (10, 60, 600)
 X0, XW = 1.35, 11.55          # left edge and width of the panel-C time axes (cm)
 LOWER_ROW_UP = 0.7             # move panels C-E up by 0.4 cm to tighten the A/B-to-C gap
+# Sign convention of the angular velocity v (hdx/inputs.fly_velocity passes the recorded sign through unchanged):
+# v > 0 is a clockwise (rightward) turn of the fly viewed from above (curved arrow in panel A).  Positive v drives
+# the even-numbered P-EN_R units (1-based numbering, right bridge) and moves both the landmark position mu
+# and the E-PG bump toward larger theta, i.e. counterclockwise on the rings of panel A.
+V_SIGN_LABELS = ('CW', 'CCW')  # direct labels for v > 0 and v < 0 in panel C
 
 
 def protocol(fig, y, times):
@@ -109,6 +115,8 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     ax.set(xlim=WIN_C, ylim=(-620, 620), yticks=[-500, 0, 500])
     ax.set_yticklabels([fs.MINUS + '500', '0', '500'])
     ax.set_ylabel(r'$v$ (' + fs.DEG_S + ')', labelpad=1)
+    fs.end_label(ax, 380, V_SIGN_LABELS[0], color=C['muted'])     # v > 0: clockwise turn
+    fs.end_label(ax, -380, V_SIGN_LABELS[1], color=C['muted'])    # v < 0: counterclockwise turn
     fs.hide_x(ax)
     fs.zoom_lines(fig, axp, WIN_C[0], WIN_C[1], 0.0, ax)
     sd.add_many('C', 'angular velocity v (deg/s), 10-ms bin means', tb[m], run['v_10ms'][m],
@@ -184,7 +192,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
         else:
             a.tick_params(labelleft=False)
         if k == 1:
-            a.set_xlabel(r'R unit $\theta_j$ (' + fs.DEG + ')')
+            a.set_xlabel(r'RU $\theta_j$ (' + fs.DEG + ')')
         sd.add('D', f'W at {t_} s', 'see file',
                f'examples/fig1_example_run.npz: {"W_final" if t_ == 600 else f"snaps[{int(t_ / 10)}]"}; rows/cols rolled by +1',
                min=float(mats[t_].min()), max=float(mats[t_].max()), initial_uniform=w0,

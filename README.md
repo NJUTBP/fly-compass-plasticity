@@ -29,6 +29,10 @@ This generates Figures 1–6 in `figures/`, Supplementary Figures 1–10 in `fig
 
 Supplementary Figure 6 covers heading-reference perturbations; Supplementary Figure 7 compares movement-linked learning gates.
 
+## Sign convention
+
+Angular velocity `v` keeps the sign of the recorded series. `v > 0` denotes a clockwise (rightward) turn of the fly viewed from above. With P-EN units numbered from 1, positive `v` drives the even-numbered P-EN_R units (right protocerebral bridge) and moves both the landmark position and the E-PG bump toward larger preferred directions (counterclockwise on the rings in Fig. 1A). Negative `v` drives the odd-numbered P-EN_L units.
+
 ## Rerun simulations
 
 To rerun simulations, obtain the walking recordings from [Haberkern et al. (2019)](https://github.com/jayaraman-lab/HaberkernEtAl2019-2D-VR-for-flies), under `Data/1Dvs2Dcomparison_4conditions/WTB/female/rawData/`.

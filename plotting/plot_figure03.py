@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figure 3. Matching the allocation of learning across R units does not reproduce the benefit of movement alignment.
+"""Figure 3. Matching the allocation of learning across RUs does not reproduce the benefit of movement alignment.
 (Numbering and labels revised 2026-10-29 to match the manuscript).
 
 Data: data/map_formation/alloc (rule_means.csv, contrasts.csv, alloc_matching.csv), data/map_formation/confirm
@@ -56,7 +56,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     sd.add('A', 'alloc matching on this trajectory', 'relative L1 error', float(ex['alloc_l1_relative_error']),
            capped_fraction=float(ex['alloc_capped_frac']), source='example_signals.npz')
     ytop = float(np.ceil(top * 1.08 * 2) / 2)
-    ax.set(xlim=(0, 360), xticks=[0, 90, 180, 270, 360], xlabel=r'R unit $\theta_j$ (' + fs.DEG + ')',
+    ax.set(xlim=(0, 360), xticks=[0, 90, 180, 270, 360], xlabel=r'RU $\theta_j$ (' + fs.DEG + ')',
            ylabel='Relative opportunity', ylim=(0, ytop), yticks=np.arange(0, ytop + 0.01, 1))
     fs.legend_row(ax, [fs.rule_handle(r, lab) for r, lab in RULES], handlelength=2.2)
 

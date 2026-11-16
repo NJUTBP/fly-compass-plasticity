@@ -104,7 +104,7 @@ def _panel_b(fig, sd, tag, placeholder):
                     source=f'example_{tag}.npz')
     top = float(np.ceil(max(np.abs(c).max() for c in curves) / 5) * 5)
     ax.set(xlim=(0, 360), xticks=[0, 90, 180, 270, 360], ylim=(-top, top), yticks=np.arange(-top, top + 1, 5),
-           xlabel=r'R unit $\theta_j$ (' + fs.DEG + ')', ylabel=r'$\phi_j-\theta_j$ (' + fs.DEG + ')')
+           xlabel=r'RU $\theta_j$ (' + fs.DEG + ')', ylabel=r'$\phi_j-\theta_j$ (' + fs.DEG + ')')
     ax.set_yticklabels([fs.signed(v, 0) for v in np.arange(-top, top + 1, 5)])
     fs.legend_row(axo, handles, x=0.0, y=1.12, handlelength=2.2)
 
