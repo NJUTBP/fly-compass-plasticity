@@ -18,12 +18,14 @@ context：dark = 先用原始地图看线索 2 s 再关灯；uniform:w0 = 线索
 即从零学习开始时的状态）。地图形成实验使用 uniform 标定，黑暗回放使用 dark 标定。
 """
 import argparse
+import hashlib
 import json
+from pathlib import Path
 
 import _common  # noqa: F401  (设置路径与单线程)
 import numpy as np
 
-from hdx import DATA_DIR, inputs
+from hdx import DATA_DIR, ROOT, inputs
 from hdx import pi as PI
 from hdx.params import DT
 from hdx.probes import local_gain, pi_trial, wrap_deg
@@ -37,6 +39,41 @@ STARTS = [0, 45, 90, 135, 180, 225, 270, 315]
 CAL_GRID = [1, 2, 3, 5, 8, 12, 18, 25, 35, 50, 70, 100, 140, 200, 280, 400, 600]
 # 验收标准（运行前确定，不按结果调整）
 ACCEPT = dict(gain_lo=0.8, gain_hi=1.2, pos_sd_max=5.0, drift_max=1.0, err20_max=30.0)
+
+
+def output_path(args, *parts):
+    path = (args.out_dir or OUT).joinpath(*parts)
+    if args.out_dir is not None:
+        if any(Path(part).name != part for part in parts):
+            raise ValueError("Output file names must be single path components")
+        protected = (DATA_DIR, ROOT / "data", ROOT / "figures")
+        if any(path.resolve().is_relative_to(root.resolve()) for root in protected):
+            raise ValueError("Choose an output directory outside the repository data and figures directories")
+    return path
+
+
+def custom_job_fields(args, variant, calib=None):
+    if args.weights is None:
+        return {}, ""
+    cfg = PI.get(variant, calib, weights_file=args.weights)
+    digest = cfg["weights_sha256"]
+    return dict(pi_cfg=cfg, weights_sha256=digest), f"_{digest[:16]}"
+
+
+def run_batch(args, kind, jobs, func):
+    directory = output_path(args, kind)
+    if args.out_dir is not None:
+        for job in jobs:
+            if Path(job["name"]).name != job["name"]:
+                raise ValueError("Trial names must be single path components")
+            for suffix in (".json", ".error.txt", ".npz"):
+                target = directory / f"{job['name']}{suffix}"
+                if target.is_symlink():
+                    output_path(args, kind, target.name)
+    failed = run_jobs(jobs, func, directory, args.workers)
+    if args.weights is not None and failed:
+        raise RuntimeError(f"{len(failed)} trials failed. See the error logs in {directory}.")
+    return directory
 
 
 def trial(v_true, cfg, context, start_deg=180.0, v_motor=None):
@@ -57,7 +94,7 @@ def trial(v_true, cfg, context, start_deg=180.0, v_motor=None):
 
 
 def job_speed(job, out_dir):
-    cfg = PI.get(job["variant"])
+    cfg = job.get("pi_cfg") or PI.get(job["variant"])
     T = int(round(job["dur_s"] / DT))
     bump, true, amp = trial(np.full(T, float(job["v"])), cfg, job["context"], job["start"])
     k = min(200, len(bump) // 2)
@@ -67,7 +104,7 @@ def job_speed(job, out_dir):
 
 
 def job_behavior(job, out_dir):
-    cfg = PI.get(job["variant"], job["calib"] or None)
+    cfg = job.get("pi_cfg") or PI.get(job["variant"], job["calib"] or None)
     v_full = inputs.fly_velocity(job["fly"])
     win = int(round(20 / DT))
     s0 = inputs.window_starts(len(v_full), win, 4, skip_steps=int(5 / DT))[job["window"]]
@@ -87,44 +124,62 @@ def job_behavior(job, out_dir):
 def cmd_gain(args):
     jobs = []
     for var in args.variants:
+        fields, tag = custom_job_fields(args, var)
         for ctx in args.contexts:
             for start in STARTS:
-                jobs.append(dict(name=f"gain_{var}_{ctx.replace(':', '')}_v+0_s{start}", kind="gain",
-                                 variant=var, context=ctx, v=0.0, start=start, dur_s=3.0))
+                jobs.append(dict(name=f"gain_{var}_{ctx.replace(':', '')}_v+0_s{start}{tag}", kind="gain",
+                                 variant=var, context=ctx, v=0.0, start=start, dur_s=3.0, **fields))
                 for sp in SPEEDS:
                     for sign in (1, -1):
-                        jobs.append(dict(name=f"gain_{var}_{ctx.replace(':', '')}_v{sign * sp:+d}_s{start}",
+                        jobs.append(dict(name=f"gain_{var}_{ctx.replace(':', '')}_v{sign * sp:+d}_s{start}{tag}",
                                          kind="gain", variant=var, context=ctx, v=float(sign * sp),
-                                         start=start, dur_s=3.0))
-    run_jobs(jobs, job_speed, OUT / "gain", args.workers)
+                                         start=start, dur_s=3.0, **fields))
+    run_batch(args, "gain", jobs, job_speed)
 
 
 def cmd_calibrate(args):
     var, ctx = args.variant, args.context
-    jobs = [dict(name=f"cal_{var}_{ctx.replace(':', '')}_v{sign * g:+d}_s{start}", kind="cal", variant=var,
-                 context=ctx, v=float(sign * g), start=start, dur_s=3.0)
+    fields, tag = custom_job_fields(args, var)
+    path = output_path(args, f"calib_{var}_{ctx.replace(':', '')}{tag}.json")
+    jobs = [dict(name=f"cal_{var}_{ctx.replace(':', '')}_v{sign * g:+d}_s{start}{tag}", kind="cal", variant=var,
+                 context=ctx, v=float(sign * g), start=start, dur_s=3.0, **fields)
             for g in CAL_GRID for sign in (1, -1) for start in (0, 90, 180, 270)]
-    run_jobs(jobs, job_speed, OUT / "calibrate", args.workers)
-    df = collect(OUT / "calibrate")
+    df = collect(run_batch(args, "calibrate", jobs, job_speed))
     df = df[(df.variant == var) & (df.context == ctx)]
+    if fields:
+        df = df[df.name.isin(job["name"] for job in jobs) & (df.weights_sha256 == fields["weights_sha256"])]
+        if len(df) != len(jobs) or not np.isfinite(df.bump_speed).all():
+            raise ValueError("The speed calibration requires a complete set of finite trial measurements")
     pos = [float(df[df.v == g].bump_speed.mean()) for g in CAL_GRID]
     neg = [float(-df[df.v == -g].bump_speed.mean()) for g in CAL_GRID]
     cal = {"variant": var, "context": ctx, "v_cmd": CAL_GRID, "speed_pos": pos, "speed_neg": neg,
            "note": "speed_* 为恒定输入速度下 bump 的平均速度（deg/s）；motor_command 用它反解输入速度"}
-    path = OUT / f"calib_{var}_{ctx.replace(':', '')}.json"
+    if fields:
+        cal["weights_sha256"] = fields["weights_sha256"]
+        cal["note"] = "Mean bump speeds (deg/s) at each constant input speed, by direction of rotation."
     path.write_text(json.dumps(cal, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"标定表：{path}\n  最高 bump 速度：+{max(pos):.0f} / −{max(neg):.0f} deg/s")
+    if fields:
+        print(f"Speed calibration saved to {path}")
+    else:
+        print(f"标定表：{path}\n  最高 bump 速度：+{max(pos):.0f} / −{max(neg):.0f} deg/s")
 
 
 def cmd_behavior(args):
     jobs = []
     cal_tag = "cal" if args.calib else "raw"
     for var in args.variants:
+        fields, tag = custom_job_fields(args, var, args.calib)
+        if fields:
+            cal = fields["pi_cfg"]["calib"]
+            if cal["context"] != "dark":
+                raise ValueError("Behavior replay requires a dark-context speed calibration")
+            cal_digest = hashlib.sha256(json.dumps(cal, sort_keys=True).encode("utf-8")).hexdigest()
+            tag += f"_{cal_digest[:16]}"
         for fly in args.flies:
             for w in range(4):
-                jobs.append(dict(name=f"beh_{var}_{cal_tag}_{fly}_w{w}", kind="behavior", variant=var,
-                                 calib=args.calib or "", cal=cal_tag, context="dark", fly=fly, window=w))
-    run_jobs(jobs, job_behavior, OUT / "behavior", args.workers)
+                jobs.append(dict(name=f"beh_{var}_{cal_tag}_{fly}_w{w}{tag}", kind="behavior", variant=var,
+                                 calib=args.calib or "", cal=cal_tag, context="dark", fly=fly, window=w, **fields))
+    run_batch(args, "behavior", jobs, job_behavior)
 
 
 def cmd_analyze(args):
@@ -161,7 +216,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("gain")
-    a.add_argument("--variants", nargs="+", default=list(PI.VARIANTS))
+    a.add_argument("--variants", nargs="+")
     a.add_argument("--contexts", nargs="+", default=["dark"])
     a.add_argument("--workers", type=int, default=1)
     c = sub.add_parser("calibrate")
@@ -169,13 +224,32 @@ def main():
     c.add_argument("--context", default="dark")
     c.add_argument("--workers", type=int, default=1)
     bh = sub.add_parser("behavior")
-    bh.add_argument("--variants", nargs="+", default=list(PI.VARIANTS))
+    bh.add_argument("--variants", nargs="+")
     bh.add_argument("--flies", nargs="+", default=inputs.FLIES)
     bh.add_argument("--calib", default="")
     bh.add_argument("--workers", type=int, default=1)
+    for parser in (a, c, bh):
+        parser.add_argument("--weights", type=Path, help="PEN-to-EPG NumPy matrix from independent pretraining")
+        parser.add_argument("--out-dir", type=Path, help="Separate output directory, required with --weights")
     sub.add_parser("analyze")
     args = ap.parse_args()
-    {"gain": cmd_gain, "calibrate": cmd_calibrate, "behavior": cmd_behavior, "analyze": cmd_analyze}[args.cmd](args)
+    if args.cmd == "analyze":
+        return cmd_analyze(args)
+    if args.weights is not None and args.out_dir is None:
+        ap.error("--weights requires --out-dir")
+    if args.cmd in ("gain", "behavior") and args.variants is None:
+        args.variants = list(PI.VARIANTS)
+        if args.weights is not None:
+            args.variants = ["orig_npy", PI.DEFAULT] if args.cmd == "gain" else [PI.DEFAULT]
+    if args.cmd == "behavior" and args.weights is not None and not args.calib:
+        ap.error("Behavior replay with --weights requires a matching --calib table")
+    try:
+        output_path(args)
+        {"gain": cmd_gain, "calibrate": cmd_calibrate, "behavior": cmd_behavior}[args.cmd](args)
+    except (ValueError, OSError) as exc:
+        if args.out_dir is None:
+            raise
+        ap.error(str(exc))
 
 
 if __name__ == "__main__":

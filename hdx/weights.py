@@ -61,8 +61,17 @@ def W_vis_init(mode="original", n=64, w0=0.25, rotate_deg=0.0, noise=0.05, seed=
     raise ValueError(f"未知的初始化方式 {mode!r}")
 
 
-def load_pen(kind="npy"):
+def load_pen(kind="npy", *, weights_file=None, n=64):
     """原始 PEN→EPG 权重：npy = data/W_hrhd_0.npy（主实验）；mat = data/W_hrd_0_new.mat（reverse）。"""
+    if weights_file is not None:
+        with open(weights_file, "rb") as f:
+            W = np.load(f, allow_pickle=False)
+        if not isinstance(W, np.ndarray) or W.shape != (n, n) or W.dtype.kind not in "iuf":
+            raise ValueError(f"Expected a real {n} × {n} NumPy weight matrix in {weights_file}")
+        W = np.ascontiguousarray(W, dtype=float)
+        if not np.isfinite(W).all():
+            raise ValueError(f"Nonfinite PEN-to-EPG weights in {weights_file}")
+        return W
     if kind == "npy":
         W = np.load(WEIGHTS_DIR / "W_hrhd_0.npy")
     elif kind == "mat":
@@ -93,12 +102,15 @@ def pen_analytic(n=64, offset_deg=30.0, kappa=4.0, mean=0.05):
     return np.ascontiguousarray(W * (mean / W.mean()))
 
 
-def pen_weights(spec="npy", n=64):
+def pen_weights(spec="npy", n=64, *, weights_file=None):
     """npy | mat | npy_rotavg | mat_rotavg | analytic | analytic:<offset>,<kappa>,<mean>"""
     if spec in ("npy", "mat"):
-        return load_pen(spec)
+        return load_pen(spec, weights_file=weights_file, n=n)
     if spec in ("npy_rotavg", "mat_rotavg"):
-        return np.ascontiguousarray(rotation_average(load_pen(spec.split("_")[0])))
+        W = load_pen(spec.split("_")[0], weights_file=weights_file, n=n)
+        return np.ascontiguousarray(rotation_average(W))
+    if weights_file is not None:
+        raise ValueError(f"The PEN weight specification {spec!r} does not use a supplied matrix")
     if spec == "analytic":
         return pen_analytic(n)
     if spec.startswith("analytic:"):

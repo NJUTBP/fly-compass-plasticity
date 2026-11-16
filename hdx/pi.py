@@ -1,4 +1,5 @@
 """路径积分（PEN 通路）的实现变体与速度标定。P0-1 用来比较，P0-2 / P0-3 通过 --pi 选用。"""
+import hashlib
 import json
 from pathlib import Path
 
@@ -26,7 +27,7 @@ VARIANTS = {
 DEFAULT = "lin_x3_fast"
 
 
-def get(name, calib=None, **prm_overrides):
+def get(name, calib=None, *, weights_file=None, **prm_overrides):
     """返回 dict(name, Wpen, motor, prm, calib)。calib 为 P0-1 calibrate 生成的 JSON 路径或 None。"""
     if name not in VARIANTS:
         raise KeyError(f"未知路径积分变体 {name!r}，可选：{', '.join(VARIANTS)}")
@@ -36,8 +37,14 @@ def get(name, calib=None, **prm_overrides):
     cal = json.loads(Path(calib).read_text(encoding="utf-8")) if calib else None
     if cal is not None and cal.get("variant") != name:
         raise ValueError(f"标定文件属于 {cal.get('variant')}，不是 {name}")
-    Wpen = np.ascontiguousarray(pen_weights(spec["pen"]) * float(spec.get("pen_scale", 1.0)))
-    return dict(name=name, Wpen=Wpen, motor=spec["motor"], prm=param_vector(**over), calib=cal)
+    Wpen = np.ascontiguousarray(pen_weights(spec["pen"], weights_file=weights_file) * float(spec.get("pen_scale", 1.0)))
+    cfg = dict(name=name, Wpen=Wpen, motor=spec["motor"], prm=param_vector(**over), calib=cal)
+    if weights_file is not None:
+        cfg["weights_sha256"] = hashlib.sha256(Wpen.astype("<f8", copy=False).tobytes()).hexdigest()
+    if cal is not None and cal.get("weights_sha256") != cfg.get("weights_sha256"):
+        raise ValueError("The speed calibration does not match the effective PEN-to-EPG matrix. "
+                         "Calibrate with the selected variant and weights.")
+    return cfg
 
 
 def motor_command(v_true, cal):

@@ -44,7 +44,29 @@ python experiments/map_formation.py analyze --suite confirm
 
 Results are written to `data/map_formation/confirm/`. Adjust `--workers` to the available CPU cores. Other experiments are in `experiments/`; use each script's `--help` to view its commands and settings.
 
+## PEN-to-EPG pretraining
+
+The reported simulations use the bundled PEN-to-EPG weight matrices and their corresponding speed calibrations. Independent pretraining starts from uniform weights of 0.05 and uses activity-dependent learning with a fixed visual map, alternating light and dark phases, and seeded Ornstein–Uhlenbeck angular velocity. The complete random input histories for the bundled matrices are unavailable.
+
+```bash
+python experiments/pretrain_pen.py --duration 2 --seed 0
+python experiments/pretrain_pen.py --duration 5000 --seed 0 --out-dir outputs/pretraining/seed0
+```
+
+The default training duration is 5000 s. Each run saves `pen_weights.npy`, `weight_snapshots.npz`, and `metadata.json` in a new directory under `outputs/pretraining/` or at `--out-dir`. Pretraining runs without walking recordings.
+
+To test and calibrate a newly trained matrix, supply it explicitly and choose a separate results directory.
+
+```bash
+python experiments/path_integration.py gain --variants orig_npy lin_x3_fast --weights outputs/pretraining/seed0/pen_weights.npy --out-dir outputs/pretraining/seed0/pi
+python experiments/path_integration.py calibrate --variant lin_x3_fast --context dark --weights outputs/pretraining/seed0/pen_weights.npy --out-dir outputs/pretraining/seed0/pi
+```
+
+With custom weights, `orig_npy` uses the matrix directly and `lin_x3_fast` still applies rotation averaging followed by threefold scaling. For `behavior` replay, install the walking recordings, select the same variant and weight file, and pass the new dark calibration JSON printed by `calibrate` via `--calib`.
+
 ## Tests
+
+Run the pretraining tests independently of the walking recordings with `python tests/test_pretraining.py`.
 
 With the trajectory files in place:
 

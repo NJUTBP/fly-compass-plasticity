@@ -6,9 +6,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FILES = ["test_gates.py", "test_traj_stats_template.py", "test_supp_analyze.py", "test_kernel_tf.py", "test_supp_job.py"]
+FILES = ["test_pretraining.py", "test_gates.py", "test_traj_stats_template.py", "test_supp_analyze.py",
+         "test_kernel_tf.py", "test_supp_job.py"]
 if "--fast" in sys.argv:
-    FILES = FILES[:3]
+    FILES = FILES[:4]
 log = [f"# tests {_dt.datetime.now().isoformat(timespec='seconds')}  python {sys.version.split()[0]}"]
 ok = True
 for f in FILES:

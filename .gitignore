@@ -13,6 +13,7 @@ env/
 
 # Generated figures and local trajectory inputs
 figures/
+outputs/
 data/trajectories/*.npy
 data/*/*.npz
 !data/examples/*.npz
