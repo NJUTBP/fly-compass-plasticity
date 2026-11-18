@@ -57,7 +57,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
            capped_fraction=float(ex['alloc_capped_frac']), source='example_signals.npz')
     ytop = float(np.ceil(top * 1.08 * 2) / 2)
     ax.set(xlim=(0, 360), xticks=[0, 90, 180, 270, 360], xlabel=r'RU $\theta_j$ (' + fs.DEG + ')',
-           ylabel='Relative opportunity', ylim=(0, ytop), yticks=np.arange(0, ytop + 0.01, 1))
+           ylabel='Relative learning budget', ylim=(0, ytop), yticks=np.arange(0, ytop + 0.01, 1))
     fs.legend_row(ax, [fs.rule_handle(r, lab) for r, lab in RULES], handlelength=2.2)
 
     # ---- B: angular speed at which the realized weight change occurred (grouped by speed class)
