@@ -95,7 +95,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
         sd.add_many('C', key, TIMES, y, quantity='frozen-probe RMSE', source='data/map_formation/alloc/rule_means.csv')
     fs.log_ticks(ax, 'x', TIMES, lim=(8.5, 690))
     fs.log_ticks(ax, 'y', [3, 5, 10, 20, 50], lim=(2.9, 62))
-    fs.window_bar(ax, 120, 600)
+    fs.window_bar(ax, 120, 600, y=1.0)
     ax.set(xlabel='Learning time (s)', ylabel='Probe RMSE (\u00b0)')
 
     # ---- D: temporal displacement of the DA_k10 gate

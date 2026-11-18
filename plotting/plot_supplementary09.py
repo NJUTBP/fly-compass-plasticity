@@ -25,7 +25,7 @@ def make(outdir=fs.FIG_DIR / 'si', formats=fs.FORMATS):
     fig = fs.new_fig_cm(6.0)
     series = [('DA', 'DA', C['DA'], 'o'), ('DA_k10', fs.DA_K10, C['DA_k10'], 's'), ('speed', 'Bounded speed', C['vabs'], '^'),
               ('DA_shift_mean', 'Shifted DA', C['shift'], 'v'), ('oracle', 'Oracle', C['none'], 'D')]
-    names = {'all_valid': 'all-valid', 'blur': 'blur', 'high_valid': 'high-valid', 'low_valid': 'low-valid'}
+    names = {'all_valid': 'all-valid', 'blur': 'blurred', 'high_valid': 'high-valid', 'low_valid': 'low-valid'}
     for letter, setting, regimes, lx, ax_x, w in [('A', 'main', ['all_valid', 'blur', 'high_valid', 'low_valid'], 0.0, 1.3, 6.3),
                                                   ('B', 'acquired', ['high_valid', 'low_valid'], 8.05, 9.15, 5.55)]:
         _, con = src.p0_3(setting)

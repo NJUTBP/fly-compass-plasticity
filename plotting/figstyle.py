@@ -77,7 +77,7 @@ RULE_LABEL = {'fixed': 'Constant', 'DA_k10': DA_K10, 'DA': 'DA', 'vabs': SPEED, 
               'alloc': 'R-matched', 'none': 'No plasticity', 'const_low': 'Constant/3', 'speed': 'Bounded speed',
               'DA_k3': r'DA$_{\mathrm{k3}}$', 'DA_k30': r'DA$_{\mathrm{k30}}$', 'DA_k100': DA_K100,
               'shift': 'Shifted'}
-DEG, PER_S, DEG_S = '\u00b0', r's$^{-1}$', '\u00b0/s'
+DEG, PER_S, DEG_S = '\u00b0', r's$^{-1}$', '\u00b0 s$^{-1}$'
 MINUS = '\u2212'
 
 
@@ -305,7 +305,7 @@ def break_marks(ax, side, size=0.10, h=None):
             clip_on=False, zorder=5)
 
 
-def window_bar(ax, x0, x1, label='late window', y=1.03, color=None):
+def window_bar(ax, x0, x1, label='late-probe window', y=1.03, color=None):
     """Thin bar above the axes marking an averaging window (replaces background shading)."""
     tr = blended_transform_factory(ax.transData, ax.transAxes)
     col = color or C['band']

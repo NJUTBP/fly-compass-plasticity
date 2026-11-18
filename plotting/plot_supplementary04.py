@@ -48,7 +48,7 @@ def make(outdir=fs.FIG_DIR / 'si', formats=fs.FORMATS):
         sd.add('A/B', f"Spearman rho: {r['predictor']}", 'rho', float(r['spearman_rho']),
                p_exact=float(r['spearman_p_exact']), n=int(r['spearman_n']), source='doseresp_tests.csv')
     _scatter(fig, sd, 'A', 1.2, tab, 'stationary_frac', 'Stationary fraction', 'A')
-    _scatter(fig, sd, 'B', 5.6, tab, 'occ_nonuniformity', 'Occupancy non-uniformity', 'B')
+    _scatter(fig, sd, 'B', 5.6, tab, 'occ_nonuniformity', 'Occupancy nonuniformity', 'B')
 
     # C: original and despiked prespecified contrasts, clipped variants
     fs.letter(fig, 9.25, 0.0, 'C')
