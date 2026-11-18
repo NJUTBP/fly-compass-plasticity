@@ -43,7 +43,7 @@ def make(outdir=fs.FIG_DIR / 'si', formats=fs.FORMATS):
     lim = float(np.ceil(max(np.abs(ex[f'vpert10ms_{k}'][m]).max() for k in ('add20', 'mul0.6', 'gain0.7')) / 100) * 100)
     h, gap, y = 0.80, 0.225, 0.45
     lim = 600.0
-    for i, (key, lab) in enumerate([('add20', 'Additive, 20 \u00b0 s$^{-1}$'), ('mul0.6', 'Multiplicative, 0.60'),
+    for i, (key, lab) in enumerate([('add20', 'Additive, 20 ' + fs.DEG_S), ('mul0.6', 'Multiplicative, 0.60'),
                                     ('gain0.7', 'Gain, 0.70')]):
         ax = fs.axes(fig, 1.4, y, 3.1, h)
         p = ex[f'vpert10ms_{key}'].astype(float)

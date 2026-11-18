@@ -77,7 +77,7 @@ RULE_LABEL = {'fixed': 'Constant', 'DA_k10': DA_K10, 'DA': 'DA', 'vabs': SPEED, 
               'alloc': 'R-matched', 'none': 'No plasticity', 'const_low': 'Constant/3', 'speed': 'Bounded speed',
               'DA_k3': r'DA$_{\mathrm{k3}}$', 'DA_k30': r'DA$_{\mathrm{k30}}$', 'DA_k100': DA_K100,
               'shift': 'Shifted'}
-DEG, PER_S, DEG_S = '\u00b0', r's$^{-1}$', '\u00b0 s$^{-1}$'
+DEG, PER_S, DEG_S = '\u00b0', r's$^{-1}$', '\u00b0/s'
 MINUS = '\u2212'
 
 
