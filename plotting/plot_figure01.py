@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Figure 1. Network dynamics and learning of a visual-to-compass map from uninformative visual synapses.
-(Numbering and labels revised 2026-10-29 to match the manuscript).
+(Numbering and labels revised 2026-11-21 to match the refactored manuscript).
 
-  A  hand-drawn model schematic from assets/Fig1A.pdf (kept as vector artwork)
-  B  path integration in darkness: one recorded 20-s window replayed through the baseline and the
-     calibrated P-EN pathway (window with the median calibrated RMSE of the 32 windows)
-  C  protocol of the 600-s learning run (frozen-weight probe times) and its first 30 s: angular velocity
-     (v > 0 = clockwise turn viewed from above, labelled CW/CCW at the right edge),
+  A  hand-drawn model schematic from assets/Fig1A.pdf (vector artwork with W_ij and directional shift labels)
+  B  path integration in darkness: one recorded 20-s window replayed through the uncalibrated and the
+     calibrated P-EN drives (window with the median calibrated RMSE of the 32 windows)
+  C  protocol of the 600-s learning run (frozen-weight probe times) and its first 30 s on the despiked
+     f06 trajectory: angular velocity (v > 0 = clockwise turn viewed from above, labelled CW/CCW at the right edge),
      learning-rate signal, E-PG population activity with the landmark position
   D  visual weights W_ij after 10, 60 and 600 s (one shared colour scale)
-  E  frozen-probe readout of the same run: probe errors after removal of the global offset
+  E  frozen-probe readout of the same run: probe errors after removal of the global probe offset delta_bar_probe
 
 Data: data/examples/pi_replay_example.npz (B), data/examples/fig1_example_run.npz (C-E),
       data/examples/example_signals.npz (Constant rate in C).  Produced by experiments/fig_examples.py
-      (fly f06, start 0 s, DA_k10, s = 0.037, 600 s, calibrated P-EN pathway).
+      (fly f06, start 0 s, despiked variant `ds`, DA_k10, s = 0.037, 600 s, calibrated P-EN drive).
 """
 import sys
 from pathlib import Path
@@ -32,11 +32,7 @@ C = fs.C
 WIN_C = (0.0, 30.0)
 SNAP_T = (10, 60, 600)
 X0, XW = 1.35, 11.55          # left edge and width of the panel-C time axes (cm)
-LOWER_ROW_UP = 0.7             # move panels C-E up by 0.4 cm to tighten the A/B-to-C gap
-# Sign convention of the angular velocity v (hdx/inputs.fly_velocity passes the recorded sign through unchanged):
-# v > 0 is a clockwise (rightward) turn of the fly viewed from above (curved arrow in panel A).  Positive v drives
-# the even-numbered P-EN_R units (1-based numbering, right bridge) and moves both the landmark position mu
-# and the E-PG bump toward larger theta, i.e. counterclockwise on the rings of panel A.
+LOWER_ROW_UP = 0.7             # keep generous bottom clearance below panels D and E
 V_SIGN_LABELS = ('CW', 'CCW')  # direct labels for v > 0 and v < 0 in panel C
 
 
@@ -76,9 +72,9 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     fs.letter(fig, 0.0, 0.0, 'A')
     add_pdf_panel(fig, 'Fig1A.pdf', 0.25, 0.35, 8.1)
 
-    # ---- B: path integration in darkness (one recorded window; height compressed ~10% to 4.05 cm, 5 y-ticks)
+    # ---- B: path integration in darkness (one recorded window; height 4.05 cm, 5 y-ticks)
     fs.letter(fig, 8.95, 0.0, 'B')
-    ax = fs.axes(fig, 9.8, 0.65, 3.5, 4.05)
+    ax = fs.axes(fig, 9.8, 0.65, 3.4, 4.05)
     t = rep['t']
     ends = {k: float(rep[k][-1]) for k in ('true', 'bump_calibrated', 'bump_baseline')}
     if abs(ends['true'] - ends['bump_calibrated']) < 22:          # keep the direct labels apart
@@ -87,23 +83,23 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
         ends[hi_k], ends[lo_k] = mid + 11, mid - 11
     for key, col, lw, ls, lab in [('true', C['heading'], 1.5, '-', 'True heading'),
                                   ('bump_calibrated', C['pi_cal'], 1.3, '-', 'Calibrated'),
-                                  ('bump_baseline', C['pi_orig'], 1.3, (0, (3, 1.5)), 'Baseline')]:
+                                  ('bump_baseline', C['pi_orig'], 1.3, (0, (3, 1.5)), 'Uncalibrated')]:
         y = rep[key].astype(float)
         ax.plot(t, y, color=col, lw=lw, ls=ls, zorder=3 if key == 'true' else 2)
         fs.end_label(ax, ends[key], lab, color=col)
-        sd.add_many('B', key, t, y, quantity='cumulative displacement (deg) in darkness, 10-ms samples',
+        sd.add_many('B', key, t, y, quantity='cumulative heading displacement (deg) in darkness, 10-ms samples',
                     fly=str(rep['fly']), window=int(rep['window']), source='examples/pi_replay_example.npz')
     lo_ = float(min(rep[k].min() for k in ('true', 'bump_calibrated', 'bump_baseline')))
     hi_ = float(max(rep[k].max() for k in ('true', 'bump_calibrated', 'bump_baseline')))
     ylo_b, yhi_b = 45 * np.floor(lo_ / 45), 45 * np.ceil(hi_ / 45)
     yt_b = [-180, -90, 0, 90, 135] if (ylo_b == -180 and yhi_b == 135) else list(np.linspace(ylo_b, yhi_b, 5))
     ax.set(xlim=(0, 20), xticks=[0, 5, 10, 15, 20], ylim=(ylo_b, yhi_b), yticks=yt_b,
-           xlabel='Time in darkness (s)', ylabel='Displacement (\u00b0)')
+           xlabel='Time in darkness (s)', ylabel='Heading displacement (\u00b0)')
     ax.set_yticklabels([fs.signed(v, 0) for v in yt_b])
-    sd.add('B', 'window RMSE', 'calibrated', float(rep['rmse_calibrated']), baseline=float(rep['rmse_baseline']),
+    sd.add('B', 'window RMSE', 'calibrated', float(rep['rmse_calibrated']), uncalibrated=float(rep['rmse_baseline']),
            selection=str(rep['selection']), source='examples/pi_replay_example.npz')
 
-    # ---- C: protocol and the first 30 s of learning (angular coordinate unified to [0, 360) deg as in D and E)
+    # ---- C: protocol and the first 30 s of learning (despiked f06 trajectory; angular coordinate in [0, 360) deg)
     fs.letter(fig, 0.0, 6.55 - LOWER_ROW_UP, 'C')
     times = [int(v) for v in run['probe_times']]
     axp = protocol(fig, 6.8 - LOWER_ROW_UP, times)
@@ -111,15 +107,18 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     tb = (np.arange(len(run['v_10ms'])) + 1) * 0.01
     m = (tb > WIN_C[0]) & (tb <= WIN_C[1])
     ax = fs.axes(fig, X0, 8.35 - LOWER_ROW_UP, XW, 1.05)
-    ax.plot(tb[m], run['v_10ms'][m], color=C['ink'], lw=0.7)
-    ax.set(xlim=WIN_C, ylim=(-620, 620), yticks=[-500, 0, 500])
-    ax.set_yticklabels([fs.MINUS + '500', '0', '500'])
+    v_seg = run['v_10ms'][m].astype(float)
+    v_lim = max(340.0, float(np.ceil(np.abs(v_seg).max() / 100.0) * 100.0 + 40.0))
+    v_tick = 300 if v_lim <= 400 else 500
+    ax.plot(tb[m], v_seg, color=C['ink'], lw=0.75)
+    ax.set(xlim=WIN_C, ylim=(-v_lim, v_lim), yticks=[-v_tick, 0, v_tick])
+    ax.set_yticklabels([fs.MINUS + f'{v_tick}', '0', f'{v_tick}'])
     ax.set_ylabel(r'$v$ (' + fs.DEG_S + ')', labelpad=1)
-    fs.end_label(ax, 380, V_SIGN_LABELS[0], color=C['muted'])     # v > 0: clockwise turn
-    fs.end_label(ax, -380, V_SIGN_LABELS[1], color=C['muted'])    # v < 0: counterclockwise turn
+    fs.end_label(ax, 0.62 * v_lim, V_SIGN_LABELS[0], color=C['muted'])     # v > 0: clockwise turn
+    fs.end_label(ax, -0.62 * v_lim, V_SIGN_LABELS[1], color=C['muted'])    # v < 0: counterclockwise turn
     fs.hide_x(ax)
     fs.zoom_lines(fig, axp, WIN_C[0], WIN_C[1], 0.0, ax)
-    sd.add_many('C', 'angular velocity v (deg/s), 10-ms bin means', tb[m], run['v_10ms'][m],
+    sd.add_many('C', 'angular velocity v (deg/s), 10-ms bin means (despiked f06)', tb[m], v_seg,
                 source='examples/fig1_example_run.npz')
     ax = fs.axes(fig, X0, 9.57 - LOWER_ROW_UP, XW, 0.95)
     eta = run['eta_10ms'].astype(float)
@@ -178,7 +177,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     mats = {t_: (run['W_final'] if t_ == 600 else snaps[int(t_ / float(run['snap_s']))]).astype(float) for t_ in SNAP_T}
     dev = max(float(np.abs(Wm - w0).max()) for Wm in mats.values())
     mag = 10 ** np.floor(np.log10(dev))
-    lim = np.ceil(dev / mag * 2) / 2 * mag                       # e.g. 0.026 -> 0.03, 0.031 -> 0.035
+    lim = np.ceil(dev / mag * 2) / 2 * mag
     norm = matplotlib.colors.Normalize(vmin=w0 - lim, vmax=w0 + lim)
     for k, t_ in enumerate(SNAP_T):
         a = fs.axes(fig, X0 + k * 2.42, yd, sz, sz, frame=True)
@@ -228,7 +227,8 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     top = float(np.ceil(np.abs(np.concatenate(allres)).max() / 10) * 10)
     yt = np.arange(-top, top + 1, 10 if top <= 30 else 20)
     ax.set(xlim=(-12, 350), xticks=[0, 90, 180, 270], ylim=(-top, top), yticks=yt,
-           xlabel=r'Landmark position $\mu_m$ (' + fs.DEG + ')', ylabel=r'$\delta_m-\bar{\delta}$ (' + fs.DEG + ')')
+           xlabel=r'Landmark position $\mu_m$ (' + fs.DEG + ')',
+           ylabel=r'$\delta_m-\bar{\delta}_{\mathrm{probe}}$ (' + fs.DEG + ')')
     ax.set_yticklabels([fs.signed(v, 0) for v in yt])
     fs.legend_row(ax, handles, x=-0.02, y=1.04, handlelength=0.6, columnspacing=0.8)
 

@@ -52,15 +52,15 @@ def make(outdir=fs.FIG_DIR / 'si', formats=fs.FORMATS):
 
     # C: original and despiked prespecified contrasts, clipped variants
     fs.letter(fig, 9.25, 0.0, 'C')
-    ax = fs.axes(fig, 12.25, 0.75, 2.5, 3.0)
+    ax = fs.axes(fig, 12.35, 0.75, 2.4, 3.0)
     _, cc = src.suite('confirm')
     _, ac = src.suite('alloc')
     ds, cl = ss.table('a5_despiked'), ss.table('a5_clip')
     spec = [('DA_k10 \u2212 fixed', cc, fs.DA_K10 + ' ' + M + ' Constant', 'DA_k10'),
             ('DA_k10 \u2212 DA_k10_shiftmean', cc, fs.DA_K10 + ' ' + M + ' shifted', 'DA_k10'),
             ('vabs \u2212 fixed', cc, fs.SPEED + ' ' + M + ' Constant', 'vabs'),
-            ('DA_k10 \u2212 alloc_DA_k10', ac, fs.DA_K10 + ' ' + M + ' R-matched', 'DA_k10'),
-            ('alloc_DA_k10 \u2212 fixed', ac, 'R-matched ' + M + ' Constant', 'alloc')]
+            ('DA_k10 \u2212 alloc_DA_k10', ac, fs.DA_K10 + ' ' + M + ' RU-matched', 'DA_k10'),
+            ('alloc_DA_k10 \u2212 fixed', ac, 'RU-matched ' + M + ' Constant', 'alloc')]
     rows = []
     for con, orig, lab, rule in spec:
         o = src.one(orig, metric='probe_rmse_late', contrast=con)

@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Figure 4. Movement gating reduces dwell-induced compression of the learned map.
-(Numbering and labels revised 2026-10-29 to match the manuscript; formerly Figure 5).
+(Numbering and labels revised 2026-11-21 to match the refactored manuscript).
 
-  A  hand-drawn mechanism schematic (plotting/assets/Fig4A.pdf), unchanged
-  B  learned map residual of every visual channel in one run (fly f06, start 0 s) under Constant, R-matched and DA_k10,
-     with the heading occupancy and the dwell component of Constant; unchanged.
+  A  hand-drawn mechanism schematic (plotting/assets/Fig4A.pdf, updated with mu and psi_hat axis symbols)
+  B  synaptic map residual r_j = wrap(phi_j - theta_j - delta_bar_syn) of every visual channel in one run
+     (fly f06, start 0 s) under Constant, RU-matched and DA_k10, with the normalized occupancy o_j and the
+     dwell component of Constant.
      Data: data/dwell_geometry/example_<tag>.npz (experiments/dwell_geometry.py analyze), default tag: local
-  C  occupancy-weighted map slope per fly trajectory: Constant, R-matched, Heading-matched (1 deg) and DA_k10
-  D  fly-paired late-RMSE difference Heading-matched - DA_k10 against the heading-bin width, with R-matched - DA_k10,
+  C  occupancy-weighted map slope S_bar_occ per fly trajectory: Constant, RU-matched, Heading-matched (1 deg) and DA_k10
+  D  fly-paired late-RMSE difference Heading-matched - DA_k10 against the heading-bin width, with RU-matched - DA_k10,
      Constant - DA_k10 and the bin-shuffled gate (DA_k10 permuted within 1 deg x 60 s cells) as references
   E  first-order dwell (filled) and bump-landmark (open) components: means over flies, 95% fly-level bootstrap CIs;
      Heading-uniform: every visited 1-deg heading bin receives the same nominal opportunity
-     Data for C-E: <supp-root>/analysis/a1/a1_fly_level.csv (heading-wise allocation suite, 600 s, s = 0.037)
+     Data for C-E: <supp-root>/heading_allocation/fly_level.csv (heading-wise allocation suite, 600 s, s = 0.037)
 <supp-root> is data/mechanistic_controls unless --supp-root or HD_SUPP_ROOT is given.  No simulation is run.
 
   python plotting/plot_figure04.py local --supp-root data/mechanistic_controls
@@ -32,9 +33,9 @@ from pdf_panels import add_pdf_panel, pdf_panel_height, save_with_pdf_panels
 STEM = 'Fig4'
 C = fs.C
 RES = Path(__file__).resolve().parents[1] / 'data' / 'dwell_geometry'
-RULES_B = [('fixed', 'Constant'), ('alloc_DA_k10', 'R-matched'), ('DA_k10', fs.DA_K10)]
-RULES_C = [('fixed', 'Constant'), ('alloc_DA_k10', 'R-matched'), ('apsi_DA_k10_d1', fs.APSI), ('DA_k10', fs.DA_K10)]
-RULES_E = [('fixed', 'Constant'), ('alloc_DA_k10', 'R-matched'), ('apsi_DA_k10_d1', fs.APSI), ('shuf_DA_k10', 'Bin-shuffled'),
+RULES_B = [('fixed', 'Constant'), ('alloc_DA_k10', 'RU-matched'), ('DA_k10', fs.DA_K10)]
+RULES_C = [('fixed', 'Constant'), ('alloc_DA_k10', 'RU-matched'), ('apsi_DA_k10_d1', fs.APSI), ('DA_k10', fs.DA_K10)]
+RULES_E = [('fixed', 'Constant'), ('alloc_DA_k10', 'RU-matched'), ('apsi_DA_k10_d1', fs.APSI), ('shuf_DA_k10', 'Bin-shuffled'),
            ('DA_k10', fs.DA_K10), ('apsiuni_d1', 'Heading-uniform')]
 DPSI = [0.5, 1.0, 2.0, 5.625, 11.25, 22.5]
 DPSI_LABELS = ['0.5', '1', '2', '5.6', '', '22.5']   # 11.25 deg: tick only (caption lists all widths)
@@ -43,7 +44,7 @@ A_H = A_Y + pdf_panel_height('Fig4A.pdf', A_W) + 0.25
 YB = A_H + 0.3                    # panel B, same geometry as the previous version
 YC = YB + 5.25                    # panel letters of the bottom row
 YAX, H = YC + 0.95, 3.0           # bottom-row axes
-D_SHIFT_CM = 0.3                    # shift panel D left without changing its width
+D_SHIFT_CM = 0.25                 # keep C and D comfortably separated
 FIG_H = YAX + H + 1.85
 
 
@@ -60,7 +61,7 @@ def _pt(ax, xs, ys, rule, filled=True, ms=None, z=4):
 
 
 def _panel_b(fig, sd, tag, placeholder):
-    x0, w = 1.45, 13.3
+    x0, w = 1.50, 13.25
     fs.letter(fig, 0.0, YB, 'B')
     f = RES / f'example_{tag}.npz'
     if not f.exists():
@@ -83,7 +84,7 @@ def _panel_b(fig, sd, tag, placeholder):
     axo.set(xlim=(0, 360), ylim=(0, 1.05))
     fs.hide_x(axo)
     fs.hide_y(axo)
-    fs.text_cm(fig, x0 - 0.12, YB + 0.95, 'Occupancy', ha='right', va='center')
+    fs.text_cm(fig, x0 - 0.10, YB + 0.95, 'Occupancy,\n' + r'$o_j$', ha='right', va='center', linespacing=0.95)
     sd.add_many('B', 'heading occupancy per channel (relative to max)', th, occ, source=f'example_{tag}.npz')
     ax = fs.axes(fig, x0, YB + 1.45, w, 2.8)
     fs.ref_h(ax, 0, ls='-', lw=0.6)
@@ -104,14 +105,15 @@ def _panel_b(fig, sd, tag, placeholder):
                     source=f'example_{tag}.npz')
     top = float(np.ceil(max(np.abs(c).max() for c in curves) / 5) * 5)
     ax.set(xlim=(0, 360), xticks=[0, 90, 180, 270, 360], ylim=(-top, top), yticks=np.arange(-top, top + 1, 5),
-           xlabel=r'RU $\theta_j$ (' + fs.DEG + ')', ylabel=r'$\phi_j-\theta_j$ (' + fs.DEG + ')')
+           xlabel=r'RU $\theta_j$ (' + fs.DEG + ')',
+           ylabel=r'$\phi_j-\theta_j-\bar{\delta}_{\mathrm{syn}}$ (' + fs.DEG + ')')
     ax.set_yticklabels([fs.signed(v, 0) for v in np.arange(-top, top + 1, 5)])
     fs.legend_row(axo, handles, x=0.0, y=1.12, handlelength=2.2)
 
 
 def _panel_c(fig, sd, a1):
     fs.letter(fig, 0.0, YC, 'C')
-    ax = fs.axes(fig, 1.45, YAX, 3.5, H)
+    ax = fs.axes(fig, 1.50, YAX, 3.55, H)
     fs.ref_h(ax, 1.0, lw=0.6)
     vals = {r: ss.per_fly(a1, r, 'occ_slope') for r, _ in RULES_C}
     flies = list(vals['fixed'].index)
@@ -130,17 +132,17 @@ def _panel_c(fig, sd, a1):
         sd.add('C', f'{rule}: mean over flies', 'mean', float(v.mean()), source='a1_fly_level.csv')
     ax.set_xticks(range(len(RULES_C)))
     ax.set_xticklabels([('Heading-\nmatched' if rule == 'apsi_DA_k10_d1' else lab)
-                        for rule, lab in RULES_C], rotation=45, ha='right', rotation_mode='anchor')
-    heading_tick = ax.get_xticklabels()[2]
-    heading_tick.set_transform(heading_tick.get_transform() +
-                               mtransforms.ScaledTranslation(-3 / 72, 0, fig.dpi_scale_trans))  # 3 pt left
+                        for rule, lab in RULES_C], rotation=55, ha='right', rotation_mode='anchor')
+    for idx_tk, dx_pt in ((0, -4.5), (1, 0.5), (2, 2.0), (3, 2.5)):
+        tk = ax.get_xticklabels()[idx_tk]
+        tk.set_transform(tk.get_transform() + mtransforms.ScaledTranslation(dx_pt / 72, 0, fig.dpi_scale_trans))
     ax.set(xlim=(-0.5, len(RULES_C) - 0.5), ylim=(np.floor((lo - 0.01) * 50) / 50, 1.01),
-           ylabel='Map slope\n(occupancy-weighted)')
+           ylabel='Occupancy-weighted\n' + r'slope, $\bar{S}_{\mathrm{occ}}$')
 
 
 def _panel_d(fig, sd, a1):
-    fs.letter(fig, 5.3 - D_SHIFT_CM, YC, 'D')
-    ax = fs.axes(fig, 6.55 - D_SHIFT_CM, YAX, 3.45, H)
+    fs.letter(fig, 5.35 - D_SHIFT_CM, YC, 'D')
+    ax = fs.axes(fig, 6.60 - D_SHIFT_CM, YAX, 3.45, H)
     res = [ss.diff(a1, 'probe_rmse_late', f'apsi_DA_k10_d{d:g}', 'DA_k10') for d in DPSI]
     al = ss.diff(a1, 'probe_rmse_late', 'alloc_DA_k10', 'DA_k10')
     fx = ss.diff(a1, 'probe_rmse_late', 'fixed', 'DA_k10')
@@ -156,7 +158,7 @@ def _panel_d(fig, sd, a1):
     fs.rule_plot(ax, DPSI, [r['mean'] for r in res], 'apsi_DA_k10_d1')
     ax.plot([1.0, 1.0], [sh['ci_low'], sh['ci_high']], color=C['shuf'], lw=1.0, zorder=2)
     _pt(ax, [1.0], [sh['mean']], 'shuf_DA_k10', z=5)
-    for name, r in (('R-matched - DA_k10', al), ('Constant - DA_k10', fx), ('Bin-shuffled - DA_k10 (1 deg x 60 s)', sh)):
+    for name, r in (('RU-matched - DA_k10', al), ('Constant - DA_k10', fx), ('Bin-shuffled - DA_k10 (1 deg x 60 s)', sh)):
         sd.add('D', name, 'reference', r['mean'], ci_low=r['ci_low'], ci_high=r['ci_high'], n=r['n'],
                n_DAk10_better=r['n_pos'], p_t=r['p_t'], source='a1_fly_level.csv')
     fs.log_ticks(ax, 'x', DPSI, DPSI_LABELS, lim=(0.36, 31))
@@ -166,9 +168,8 @@ def _panel_d(fig, sd, a1):
                Line2D([], [], ls='none', marker=fs.RULE_STYLE['shuf']['marker'], ms=fs.RULE_STYLE['shuf']['ms'],
                       color=C['shuf'], label='Bin-shuffled')]
     fs.legend_row(ax, handles, y=1.03, ncol=1, handlelength=1.9)
-    # the two reference lines are labelled directly; a two-column legend no longer fits beside panel E
     tr = mtransforms.blended_transform_factory(ax.transAxes, ax.transData)
-    for lab, yv, col in (('R-matched', al['mean'], fs.edge_color('alloc')), ('Constant', fx['mean'], C['fixed'])):
+    for lab, yv, col in (('RU-matched', al['mean'], fs.edge_color('alloc')), ('Constant', fx['mean'], C['fixed'])):
         ax.annotate(lab, (0.02, yv), xycoords=tr, xytext=(0, 1.5), textcoords='offset points', ha='left',
                     va='bottom', color=col, fontsize=fs.FS)
 

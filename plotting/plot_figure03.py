@@ -19,7 +19,7 @@ import sources as src
 STEM = 'Fig3'
 C = fs.C
 TIMES = [10, 30, 60, 120, 300, 600]
-RULES = [('fixed', 'Constant'), ('alloc_DA_k10', 'R-matched'), ('DA_k10', fs.DA_K10)]
+RULES = [('fixed', 'Constant'), ('alloc_DA_k10', 'RU-matched'), ('DA_k10', fs.DA_K10)]
 SPEED_BINS = ['<10', '10\u201360', '\u226560']
 ROW2_Y, ROW2_H = 5.4, 3.0
 
@@ -99,7 +99,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     ax.set(xlabel='Learning time (s)', ylabel='Probe RMSE (\u00b0)')
 
     # ---- D: temporal displacement of the DA_k10 gate
-    fs.letter(fig, 4.5, 4.75, 'D')
+    fs.letter(fig, 4.62, 4.75, 'D')
     ax = fs.axes(fig, 5.65, ROW2_Y, 3.0, ROW2_H)
     shifts = [0, 15, 30, 60, 90]
     names = ['DA_k10', 'DA_k10_s15', 'DA_k10_s30', 'DA_k10_s60', 'DA_k10_s90']
@@ -129,11 +129,11 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
 
     # ---- E: fly-paired contrasts (filled, prespecified; open, exploratory)
     fs.letter(fig, 9.0, 4.75, 'E')
-    ax = fs.axes(fig, 12.0, ROW2_Y, 2.75, ROW2_H)
-    spec = [(a1, 'R-matched \u2212 Constant', 'alloc', 'allocation', True),
-            (a2, fs.DA_K10 + ' \u2212 R-matched', 'DA_k10', 'allocation', True),
+    ax = fs.axes(fig, 12.12, ROW2_Y, 2.63, ROW2_H)
+    spec = [(a1, 'RU-matched \u2212 Constant', 'alloc', 'allocation', True),
+            (a2, fs.DA_K10 + ' \u2212 RU-matched', 'DA_k10', 'allocation', True),
             (c1, fs.DA_K10 + ' \u2212 shifted', 'DA_k10', 'confirmatory', True),
-            (a3, 'R-uniform \u2212 Constant', 'alloc', 'exploratory', False)]
+            (a3, 'RU-uniform \u2212 Constant', 'alloc', 'exploratory', False)]
     frows = []
     for r, lab, rule, fam, pre in spec:
         frows.append(dict(label=lab, mean=float(r['mean']), lo=float(r.ci_low), hi=float(r.ci_high), color=C[rule],

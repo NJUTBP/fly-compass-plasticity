@@ -5,7 +5,7 @@
 Data: <supp-root>/analysis/a1/a1_fly_level.csv (heading-wise allocation suite) and
       <supp-root>/analysis/a2/a2_fly_level.csv (learning-target manipulations); 600-s runs at s = 0.037.
 Layout: 2 rows x 3 columns (row 1 = A | B | C; row 2 = D | E | F).
-  A  dwell and bump-landmark components of Heading-matched against bin width (DA_k10 and R-matched as reference lines)
+  A  dwell and bump-landmark components of Heading-matched against bin width (DA_k10 and RU-matched as reference lines)
   B  movement gates against their heading-wise allocation (1 deg) and bin-shuffled versions (DA_k10 and Speed)
   C  RMS bump-landmark discrepancy by angular-speed bin (mean +/- s.e.m. across flies)
   D  frozen-probe RMSE at 600 s with the regular target, PF, TF and the idealized heading reference
@@ -29,7 +29,7 @@ STEM = 'S5_Fig'
 C = fs.C
 DPSI = [0.5, 1.0, 2.0, 5.625, 11.25, 22.5]
 DPSI_LABELS = ['0.5', '1', '2', '5.6', '', '22.5']
-RULES = [('fixed', 'Constant'), ('alloc_DA_k10', 'R-matched'), ('apsi_DA_k10_d1', fs.APSI), ('shuf_DA_k10', 'Bin-shuffled'),
+RULES = [('fixed', 'Constant'), ('alloc_DA_k10', 'RU-matched'), ('apsi_DA_k10_d1', fs.APSI), ('shuf_DA_k10', 'Bin-shuffled'),
          ('DA_k10', fs.DA_K10), ('vabs', fs.SPEED)]
 SPEED_BINS = ['<10', '10\u201360', '\u226560']
 CONDS = [('clean', 'Regular'), ('pf', 'PF'), ('tf', 'TF'), ('ref4', 'Ideal ref.')]
@@ -98,7 +98,7 @@ def make(outdir=fs.FIG_DIR / 'si', formats=fs.FORMATS):
                        Line2D([], [], color=C['apsi'], marker=st['marker'], ms=st['ms'], mfc='white', lw=1.2,
                               ls=(0, (3, 1.5)), label='Bump\u2013landmark'),
                        fs.line_handle(fs.DA_K10, C['DA_k10'], (0, (3, 2)), 0.9),
-                       fs.line_handle('R-matched', fs.edge_color('alloc'), (0, (1.2, 1.2)), 0.9)],
+                       fs.line_handle('RU-matched', fs.edge_color('alloc'), (0, (1.2, 1.2)), 0.9)],
                   x=-0.22, y=1.04, ncol=2, handlelength=1.4, columnspacing=0.45, handletextpad=0.3)
 
     # ---- B: movement gates against heading-wise allocation and rearrangement

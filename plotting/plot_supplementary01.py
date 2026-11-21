@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Supplementary Figure 1. Calibration and validation of the P-EN path-integration pathway.
-(Numbering and labels revised 2026-10-29 to match the manuscript).
+(Numbering and labels revised 2026-11-21 to match the refactored manuscript).
 
 Data: data/path_integration.
 Run: python plotting/plot_supplementary01.py
@@ -19,8 +19,8 @@ STEM = 'S1_Fig'
 C = fs.C
 GAIN_OK, ERR20_OK = (0.8, 1.2), 30.0   # prespecified acceptance criteria (Supplementary Methods S2)
 # Blue distinguishes the linearized pathway only in this calibration figure;
-# the calibrated and baseline pathways retain the main-text green and grey.
-PI_NAMES = {('orig_npy', 'raw'): ('Base.', C['pi_orig']), ('lin_x3_fast', 'raw'): ('Lin.', fs.BLUE),
+# the calibrated and uncalibrated pathways retain the main-text green and grey.
+PI_NAMES = {('orig_npy', 'raw'): ('Uncal.', C['pi_orig']), ('lin_x3_fast', 'raw'): ('Lin.', fs.BLUE),
             ('lin_x3_fast', 'cal'): ('Cal.', C['pi_cal'])}
 
 
@@ -45,7 +45,7 @@ def make(outdir=fs.FIG_DIR / 'si', formats=fs.FORMATS):
                         source=f'data/path_integration/calib_lin_x3_fast_{ctx.replace(" ", "")}.json')
     ax.plot([0, 600], [0, 600], color=C['ref'], lw=fs.LW_REF, ls=(0, (3, 2)), zorder=0)
     ax.set(xlim=(-18, 618), ylim=(-18, 618), xticks=[0, 200, 400, 600], yticks=[0, 200, 400, 600],
-           xlabel=r'Velocity command $v_\mathrm{c}$ (' + fs.DEG_S + ')', ylabel='Bump speed (' + fs.DEG_S + ')')
+           xlabel=r'Velocity input $v_\mathrm{c}$ (' + fs.DEG_S + ')', ylabel='Bump speed (' + fs.DEG_S + ')')
     ax.legend(loc='lower left', bbox_to_anchor=(0, 1.04), ncol=2, handlelength=1.8,
               columnspacing=0.8, borderaxespad=0.0)
     # B: uncalibrated gain of the screened P-EN pathway variants
@@ -55,7 +55,7 @@ def make(outdir=fs.FIG_DIR / 'si', formats=fs.FORMATS):
     cmds = [15, 30, 60, 90, 180, 360]
     for var in g.index:
         y = [float(g.loc[var, f'{c:.1f}']) for c in cmds]
-        hi = {'orig_npy': (C['pi_orig'], 'Baseline', 'o', (0, (3, 1.5))),
+        hi = {'orig_npy': (C['pi_orig'], 'Uncalibrated', 'o', (0, (3, 1.5))),
               'lin_x3_fast': (fs.BLUE, 'Linearized', 's', '-')}.get(var)
         ax.plot(cmds, y, color=hi[0] if hi else '#C8C8C8', lw=1.3 if hi else 0.8, zorder=3 if hi else 2,
                 marker=hi[2] if hi else None, ms=5.0, ls=hi[3] if hi else '-',
@@ -64,9 +64,10 @@ def make(outdir=fs.FIG_DIR / 'si', formats=fs.FORMATS):
     ax.plot([], [], color='#C8C8C8', lw=0.8, label='Other variants')
     fs.ref_h(ax, 1)
     ax.set(xlim=(0, 370), xticks=[0, 90, 180, 270, 360], ylim=(-0.05, 5.4), yticks=[0, 1, 2, 3, 4, 5],
-           xlabel=r'Velocity command $v_\mathrm{c}$ (' + fs.DEG_S + ')', ylabel='Uncalibrated gain')
+           xlabel=r'Velocity input $v_\mathrm{c}$ (' + fs.DEG_S + ')', ylabel='Uncalibrated gain')
     ax.set_ylim(-0.18, 5.4)
-    fs.legend_row(ax, ax.get_legend_handles_labels()[0], handlelength=1.6, columnspacing=0.8)
+    fs.legend_row(ax, ax.get_legend_handles_labels()[0], x=-0.04, handlelength=1.35, columnspacing=0.5,
+                  handletextpad=0.3)
     # C: replay validation of every variant
     fs.letter(fig, 0.0, 5.65, 'C')
     ax = fs.axes(fig, 1.2, 6.1, 5.6, 3.6)
@@ -90,13 +91,13 @@ def make(outdir=fs.FIG_DIR / 'si', formats=fs.FORMATS):
     lin_row = src.one(b, variant='lin_x3_fast', cal='raw')
     ax.annotate('Calibrated', (cal_row.local_gain, cal_row.err20), xytext=(7, 0), textcoords='offset points',
                 va='center', color=C['pi_cal'])
-    ax.annotate('Baseline', (base_row.local_gain, base_row.err20), xytext=(6, 0), textcoords='offset points',
+    ax.annotate('Uncalibrated', (base_row.local_gain, base_row.err20), xytext=(6, 0), textcoords='offset points',
                 va='center', color=C['pi_orig'])
     ax.annotate('Linearized', (lin_row.local_gain, lin_row.err20), xytext=(-7, -3), textcoords='offset points',
                 ha='right', va='top', color=fs.BLUE)
     ax.set(xlim=(-0.08, 2.65), ylim=(-4, 115), xticks=[0, 0.5, 1, 1.5, 2, 2.5], yticks=[0, 25, 50, 75, 100],
            xlabel='Median local gain', ylabel='Median error at 20 s (\u00b0)')
-    # D: median displacement RMSE and local gain of the three pathways (former Fig. 1B)
+    # D: median displacement RMSE and local gain of the three pathways
     fs.letter(fig, 7.6, 5.65, 'D')
     beh = b.set_index(['variant', 'cal'])
     conds = list(PI_NAMES)

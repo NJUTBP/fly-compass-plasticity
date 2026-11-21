@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Figure 6. Fast gates aligned with movement support accurate map learning.
-(Numbering and labels revised 2026-10-29 to match the manuscript; formerly Figure 4;
-panels B and C merged into panel B, with former D and E renumbered to C and D).
+"""Figure 6. Fast movement-aligned gates minimize learned map distortion.
+(Numbering and labels revised 2026-11-21 to match the refactored manuscript; Panel A dual-y-axis physical units).
 
 Data: data/map_formation/kinetics (rule_means.csv, contrasts.csv); data/examples/example_signals.npz (panel A:
-      dopamine-like signal D(t) of fly f06, start 0 s, with k = 1 and k = 10, computed by hdx.inputs.dopamine).
-Layout: row 1 = A | B (dopamine-like and low-pass speed gate time constants share the late-RMSE scale; the two
-instantaneous gates are shown left of an axis break); row 2 = C (temporal shifts) | D (paired effects).
+      budget-matched physical learning rates eta(t) of Constant, DA and DA_k10 alongside angular speed |v(t)|
+      on the 300-s kinetics protocol for fly f06, start 0 s, s = 0.037).
+Layout: row 1 = A (dual-axis physical signals) | B (gate time constants with instantaneous limits left of break);
+        row 2 = C (temporal shifts) | D (paired effects).
 All contrasts are exploratory and unadjusted.
 """
 import sys
@@ -30,9 +30,9 @@ LP_SERIES = (['vabs', 'vabs_lp0.3', 'vabs_lp0.7', 'vabs_lp2.3', 'vabs_lp7'],
              [0, 0.3, 0.7, 2.3, 7], 'vabs', r'Low-pass speed ($\tau_{\mathrm{lp}}$)', 0.35)
 
 
-def timescale_merged(fig, rm, fixed, yl, sd, tag='B', x_inst=8.45):
-    axi = fs.axes(fig, x_inst, ROW1_Y, 0.60, ROW1_H)
-    ax = fs.axes(fig, x_inst + 0.90, ROW1_Y, 5.40, ROW1_H)
+def timescale_merged(fig, rm, fixed, yl, sd, tag='B', x_inst=8.65):
+    axi = fs.axes(fig, x_inst, ROW1_Y, 0.58, ROW1_H)
+    ax = fs.axes(fig, x_inst + 0.85, ROW1_Y, 5.22, ROW1_H)
     handles = []
     for z, (rules, taus, rule, label, x_i) in enumerate((DA_SERIES, LP_SERIES), start=3):
         st = fs.RULE_STYLE[rule]
@@ -56,7 +56,7 @@ def timescale_merged(fig, rm, fixed, yl, sd, tag='B', x_inst=8.45):
     fs.break_marks(axi, 'right')
     fs.break_marks(ax, 'left')
     fs.end_label(ax, fixed, 'Constant', color=C['fixed'], x=1.0, dx=-1, va='bottom', ha='right')
-    fs.legend_row(axi, handles, x=0.0, y=1.03, handlelength=1.8, columnspacing=0.9)
+    fs.legend_row(axi, handles, x=0.0, y=1.03, handlelength=1.7, columnspacing=0.8)
 
 
 def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
@@ -69,32 +69,62 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     bc = [float(rm.loc[r, 'probe_rmse_late']) for r in bc_rules] + [fixed]
     yl = (float(np.floor((min(bc) - 0.25) * 2) / 2), float(np.ceil((max(bc) + 0.25) * 2) / 2))
 
-    # ---- A: slow and accelerated dopamine-like signals on the same trajectory segment
+    # ---- A: dual-y-axis comparison of budget-matched physical learning rates eta(t) and angular speed |v(t)|
     fs.letter(fig, 0.0, 0.0, 'A')
     ex = src.examples('signals')
-    v = np.abs(ex['v10ms_300s'].astype(float))
-    t = (np.arange(len(v)) + 1) * 0.01
+    v_abs = np.abs(ex['v10ms_300s'].astype(float))
+    t = (np.arange(len(v_abs)) + 1) * 0.01
     m = (t > WIN[0]) & (t <= WIN[1])
-    ax = fs.axes(fig, 1.15, ROW1_Y, 5.40, ROW1_H)
-    ax.fill_between(t[m], 0, v[m] / v[m].max(), color=C['light'], lw=0, zorder=1)
-    styles = {'DA': dict(ls=(0, (3, 1.5)), lw=1.3), 'DA_k10': dict(ls='-', lw=1.4)}
-    for key, rule in [('D10ms_k1', 'DA'), ('D10ms_k10', 'DA_k10')]:
-        d = ex[key].astype(float)[m]
-        ax.plot(t[m], d / d.max(), color=C[rule], zorder=3, **styles[rule])
-        sd.add_many('A', f'D(t) {rule}, normalized to its maximum in the segment', t[m], d / d.max(),
-                    max_uM=float(d.max()), source='example_signals.npz')
-    sd.add_many('A', '|v| normalized to its maximum in the segment', t[m], v[m] / v[m].max(),
-                max_deg_s=float(v[m].max()), source='example_signals.npz')
-    ax.set(xlim=WIN, ylim=(0, 1.05), yticks=[0, 0.5, 1], xticks=np.arange(WIN[0], WIN[1] + 0.1, 4),
-           xlabel='Time (s)', ylabel='Normalized signal')
-    fs.legend_row(ax, [fs.patch_handle(fs.VABS, facecolor=C['light'], edgecolor='none'),
-                       fs.line_handle('DA', C['DA'], **styles['DA']),
-                       fs.line_handle(fs.DA_K10, C['DA_k10'], **styles['DA_k10'])],
-                  handlelength=1.5, columnspacing=0.9)
+    t_seg = t[m]
+    v_seg = v_abs[m]
+
+    # Prefer 300-s kinetics-suite eta if present in example_signals.npz; otherwise fall back to 600-s eta
+    prefix = 'eta10ms_300s_' if 'eta10ms_300s_DA_k10' in ex else 'eta10ms_'
+    eta_const = ex[f'{prefix}fixed'].astype(float)[m] * 1e3
+    eta_da = ex[f'{prefix}DA'].astype(float)[m] * 1e3
+    eta_dak10 = ex[f'{prefix}DA_k10'].astype(float)[m] * 1e3
+
+    ax = fs.axes(fig, 1.15, ROW1_Y, 4.90, ROW1_H)
+    axr = ax.twinx()
+
+    # Right axis: true angular speed |v(t)| in deg/s (shaded background silhouette + thin contour)
+    v_fill_col = '#E3E3E3'
+    v_line_col = '#9E9E9E'
+    axr.fill_between(t_seg, 0, v_seg, color=v_fill_col, lw=0, zorder=1)
+    axr.plot(t_seg, v_seg, color=v_line_col, lw=0.55, zorder=2)
+    axr.set(xlim=WIN, ylim=(0, 300), yticks=[0, 150, 300])
+    axr.spines['top'].set_visible(False)
+    axr.spines['left'].set_visible(False)
+    axr.spines['bottom'].set_visible(False)
+    axr.spines['right'].set_visible(True)
+    axr.spines['right'].set_linewidth(fs.LW_AX)
+    axr.spines['right'].set_color(C['muted'])
+    axr.tick_params(axis='y', colors=C['muted'], length=2.6, width=fs.LW_AX, labelsize=fs.FS)
+    axr.set_ylabel(r'$|v|$ (' + fs.DEG_S + ')', color=C['muted'], labelpad=2)
+
+    # Left axis (drawn in front of right axis): physical learning rates eta(t) in 10^-3 s^-1
+    ax.set_zorder(axr.get_zorder() + 1)
+    ax.patch.set_visible(False)
+    ax.plot(t_seg, eta_const, color=C['fixed'], ls=LS_FIXED, lw=1.1, zorder=3)
+    ax.plot(t_seg, eta_da, color=C['DA'], ls=(0, (3.2, 1.5)), lw=1.35, zorder=4)
+    ax.plot(t_seg, eta_dak10, color=C['DA_k10'], ls='-', lw=1.45, zorder=5)
+    ax.set(xlim=WIN, ylim=(0, 3.6), yticks=[0, 1, 2, 3], xticks=np.arange(WIN[0], WIN[1] + 0.1, 4),
+           xlabel='Time (s)', ylabel=r'$\eta$ ($10^{-3}$ s$^{-1}$)')
+
+    fs.legend_row(ax, [fs.line_handle('Constant', C['fixed'], LS_FIXED, 1.1),
+                       fs.line_handle('DA', C['DA'], (0, (3.2, 1.5)), 1.35),
+                       fs.line_handle(fs.DA_K10, C['DA_k10'], '-', 1.45),
+                       fs.patch_handle(fs.VABS, facecolor=v_fill_col, edgecolor=v_line_col, linewidth=0.55)],
+                  x=-0.04, y=1.04, handlelength=1.35, columnspacing=0.65, handletextpad=0.3)
+
+    sd.add_many('A', 'eta(t) Constant (10^-3 s^-1), 10-ms bin means', t_seg, eta_const, source='example_signals.npz')
+    sd.add_many('A', 'eta(t) DA (10^-3 s^-1), 10-ms bin means', t_seg, eta_da, source='example_signals.npz')
+    sd.add_many('A', 'eta(t) DA_k10 (10^-3 s^-1), 10-ms bin means', t_seg, eta_dak10, source='example_signals.npz')
+    sd.add_many('A', 'angular speed |v(t)| (deg/s), 10-ms bin means', t_seg, v_seg, source='example_signals.npz')
 
     # ---- B: time constants of dopamine-like and low-pass speed gates
-    fs.letter(fig, 7.2, 0.0, 'B')
-    timescale_merged(fig, rm, fixed, yl, sd, 'B', 8.45)
+    fs.letter(fig, 7.45, 0.0, 'B')
+    timescale_merged(fig, rm, fixed, yl, sd, 'B', 8.65)
 
     # ---- C: shifting the DA_k10 gate relative to movement
     fs.letter(fig, 0.0, 4.75, 'C')

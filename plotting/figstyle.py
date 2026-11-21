@@ -73,8 +73,8 @@ DA_K10 = r'DA$_{\mathrm{k10}}$'
 DA_K100 = r'DA$_{\mathrm{k100}}$'
 VABS = r'$|v|$'          # angular speed |v| (the variable)
 SPEED = 'Speed'          # label of the speed-proportional gate (revision 2026-10-29)
-RULE_LABEL = {'fixed': 'Constant', 'DA_k10': DA_K10, 'DA': 'DA', 'vabs': SPEED, 'alloc_DA_k10': 'R-matched',
-              'alloc': 'R-matched', 'none': 'No plasticity', 'const_low': 'Constant/3', 'speed': 'Bounded speed',
+RULE_LABEL = {'fixed': 'Constant', 'DA_k10': DA_K10, 'DA': 'DA', 'vabs': SPEED, 'alloc_DA_k10': 'RU-matched',
+              'alloc': 'RU-matched', 'none': 'No plasticity', 'const_low': 'Constant/3', 'speed': 'Bounded speed',
               'DA_k3': r'DA$_{\mathrm{k3}}$', 'DA_k30': r'DA$_{\mathrm{k30}}$', 'DA_k100': DA_K100,
               'shift': 'Shifted'}
 DEG, PER_S, DEG_S = '\u00b0', r's$^{-1}$', '\u00b0 s$^{-1}$'

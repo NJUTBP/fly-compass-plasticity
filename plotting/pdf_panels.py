@@ -110,7 +110,8 @@ def save_with_pdf_panels(fig, stem, outdir=fs.FIG_DIR, formats=fs.FORMATS):
                 doc.save(outdir / f'{stem}.pdf', garbage=4, deflate=True)
         else:
             from pypdf import PdfReader, PdfWriter, Transformation
-            base = PdfReader(io.BytesIO(buf.getvalue())).pages[0]
+            wr = PdfWriter()
+            base = wr.add_page(PdfReader(io.BytesIO(buf.getvalue())).pages[0])
             H = float(base.mediabox.height)
             for _, filename, x, y, w, h in panels:
                 pg = PdfReader(str(_path(filename))).pages[0]
@@ -119,8 +120,6 @@ def save_with_pdf_panels(fig, stem, outdir=fs.FIG_DIR, formats=fs.FORMATS):
                 tx = x * PT_PER_CM - float(mb.left) * s
                 ty = H - (y + h) * PT_PER_CM - float(mb.bottom) * s
                 base.merge_transformed_page(pg, Transformation().scale(s, s).translate(tx, ty))
-            wr = PdfWriter()
-            wr.add_page(base)
             with open(outdir / f'{stem}.pdf', 'wb') as f:
                 wr.write(f)
     # Render PNG from the composed vector PDF to avoid a second raster resampling of the A panel.
