@@ -83,7 +83,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     ax.set_xticklabels(SPEED_BINS)
     ax.tick_params(axis='x', length=0)
     leg = ax.legend(handles=[fs.patch_handle(lab, **fs.rule_bar(key)) for key, lab in RULES], loc='upper right',
-                    bbox_to_anchor=(1.0, 1.02), handlelength=1.1, handleheight=0.9, labelspacing=0.25)
+                    bbox_to_anchor=(1.04, 1.02), handlelength=1.1, handleheight=0.9, labelspacing=0.25)
     leg.set_zorder(10)
 
     # ---- C: formation time course
