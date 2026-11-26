@@ -65,7 +65,7 @@ def make(outdir=fs.FIG_DIR, formats=fs.FORMATS):
     run = src.examples('run')
     rep = src.examples('replay')
     sig = src.examples('signals')
-    fig = fs.new_fig_cm(18.15)
+    fig = fs.new_fig_cm(17.55)
     dth = 360.0 / 64
 
     # ---- A: hand-drawn model schematic, placed at its original aspect ratio
