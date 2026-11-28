@@ -1,4 +1,4 @@
-# Movement-aligned plasticity reduces map distortion in a *Drosophila* compass model
+# Movement-gated plasticity mitigates sampling-induced map distortion in a *Drosophila* compass model
 
 Boyuan Li, Mengjiao Zuo, Wei Wang, and Feng Liu
 
